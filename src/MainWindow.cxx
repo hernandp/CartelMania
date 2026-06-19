@@ -53,6 +53,13 @@ LRESULT CManiaMainWnd::OnFileOpen(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL
 		{
 			MessageBox(L"Cannot open this file. Check if it's a valid CartelMania file.", L"Error", MB_OK | MB_ICONERROR);
 		}
+		else
+		{
+			FixupSelectionByLayout();
+			m_pageDADirty = true;
+			Invalidate(TRUE);
+			NotifyActiveToolboxes(NOTIFY_ALL);
+		}
 	}
 
 	return 0;

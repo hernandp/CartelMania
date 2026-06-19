@@ -104,8 +104,8 @@ int CartelManiaApp::Run()
 {
 	m_settings.Load();
 
-	DWORD dwPrintErr;
-	if (dwPrintErr = (SetupPrinter() != ERROR_SUCCESS))
+	DWORD dwPrintErr = SetupPrinter();
+	if (dwPrintErr != ERROR_SUCCESS)
 	{
 		wchar_t msg[255];
 		StringCchPrintf(msg, _countof(msg), L"Cannot configure your default printer.\n"

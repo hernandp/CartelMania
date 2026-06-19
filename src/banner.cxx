@@ -310,25 +310,66 @@ void Banner::SerializeBannerLine(pugi::xml_node &root, const std::wstring nodeNa
 	}
 }
 
-void Banner::DeserializeBannerLine(pugi::xml_node &root, const std::wstring nodeName, BannerLine& bannerLine)
+bool Banner::DeserializeBannerLine(pugi::xml_node &root, const std::wstring nodeName, BannerLine& bannerLine)
 {
 	auto lineNode = root.child(nodeName.c_str());
+	if (lineNode.empty())
+		return false;
+
 	auto shape = lineNode.attribute(L"Shape");
 	auto text = lineNode.child(L"Text").text();
 	auto font = lineNode.child(L"Font").text();
-
 	auto effectNode = lineNode.child(L"Effect");
 	auto effectName = effectNode.attribute(L"Name");
 
-	for (auto& fxNode : effectNode.children())
+	if (shape.empty() || text.empty() || font.empty() || effectNode.empty() || effectName.empty())
+		return false;
+
+	try
 	{
-		auto fxClass = fxNode.attribute(L"class");
-		auto fxClassValue = fxNode.attribute(L"value");
+		App()->GetShapeTable()->LookupName(shape.value());
+		App()->GetEffectTable()->LookupName(effectName.value());
+		bannerLine.SetTextFx(effectName.value());
 	}
+	catch (...)
+	{
+		return false;
+	}
+
+	bannerLine.SetText(text.get());
+	bannerLine.SetFontName(font.get());
+	bannerLine.SetShapeName(shape.value());
+
+	for (auto& fxNode : effectNode.children(L"ColorProperty"))
+	{
+		ColorPropertyClass fxClass;
+		auto fxClassAttr = fxNode.attribute(L"class");
+		auto fxValueAttr = fxNode.attribute(L"value");
+
+		if (fxClassAttr.empty() || fxValueAttr.empty() || !ColorPropertyClassFromW(fxClassAttr.value(), fxClass))
+			return false;
+
+		try
+		{
+			bannerLine.GetTextFx()->GetColorPropertyValue(fxClass);
+			App()->GetColorTable()->LookupName(fxValueAttr.value());
+		}
+		catch (...)
+		{
+			return false;
+		}
+
+		bannerLine.GetTextFx()->SetColorPropertyValue(fxClass, fxValueAttr.value());
+	}
+
+	bannerLine.InvalidatePath();
+	return true;
 }
 
 bool Banner::Deserialize(const std::wstring& file, ptrdiff_t& error_offset)
 {
+	error_offset = 0;
+
 	pugi::xml_document doc;
 	auto result = doc.load_file(file.c_str());
 
@@ -345,21 +386,54 @@ bool Banner::Deserialize(const std::wstring& file, ptrdiff_t& error_offset)
 	}
 
 	auto lineLayoutNode = root.child(L"LineLayout");
-	auto layout = lineLayoutNode.attribute(L"type").as_int();
-
 	auto pageLayoutNode = root.child(L"PageLayout");
+	if (lineLayoutNode.empty() || pageLayoutNode.empty())
+	{
+		return false;
+	}
+
+	auto layout = lineLayoutNode.attribute(L"type").as_int(static_cast<int>(g_defaultBannerLayout));
 	auto pageCountX = pageLayoutNode.attribute(L"PageCountX").as_int(g_defaultNumPagesWide);
 	auto pageCountY = pageLayoutNode.attribute(L"PageCountY").as_int(g_defaultNumPagesTall);
 	auto vFill = pageLayoutNode.attribute(L"VFill").as_int(g_defaultVerticalFill);
 	auto hFill = pageLayoutNode.attribute(L"HFill").as_int(g_defaultHorizontalFill);
-	auto vAlign = pageLayoutNode.attribute(L"VAlign").as_int((int) g_defaultVAlign);
-	auto hAlign = pageLayoutNode.attribute(L"HAlign").as_int((int) g_defaultHAlign);
+	auto vAlign = pageLayoutNode.attribute(L"VAlign").as_int(static_cast<int>(g_defaultVAlign));
+	auto hAlign = pageLayoutNode.attribute(L"HAlign").as_int(static_cast<int>(g_defaultHAlign));
 	auto easyGlueActive = pageLayoutNode.attribute(L"EasyGlueEnable").as_bool(true);
 	auto easyGlueVisible = pageLayoutNode.attribute(L"EasyGlueVisible").as_bool(true);
 	auto easyGlueMarginMm = pageLayoutNode.attribute(L"EasyGlueMarginMm").as_int(g_defaultEasyGlueMarginMm);
-	
-	DeserializeBannerLine(root, L"TopLine", *m_topLine);
-	DeserializeBannerLine(root, L"BottomLine", *m_bottomLine);
-		
+
+	if (g_proportionTable.find(static_cast<BannerLayout>(layout)) == g_proportionTable.end() ||
+		vAlign < static_cast<int>(BannerVerticalAlignment::Top) || vAlign > static_cast<int>(BannerVerticalAlignment::Bottom) ||
+		hAlign < static_cast<int>(BannerHorizontalAlignment::Left) || hAlign > static_cast<int>(BannerHorizontalAlignment::Right) ||
+		pageCountX < 1 || pageCountX > 60 || pageCountY < 1 || pageCountY > 60 ||
+		vFill < 10 || vFill > 100 || hFill < 10 || hFill > 100 ||
+		easyGlueMarginMm < 5 || easyGlueMarginMm > 150)
+	{
+		return false;
+	}
+
+	BannerLine topLine(g_defaultTopLineText, g_defaultTopLineText, g_defaultFontFamilyName, FontStyleRegular, g_defaultFxName);
+	BannerLine bottomLine(g_defaultBottomLineText, g_defaultBottomLineText, g_defaultFontFamilyName, FontStyleRegular, g_defaultFxName);
+
+	if (!DeserializeBannerLine(root, L"TopLine", topLine) ||
+		!DeserializeBannerLine(root, L"BottomLine", bottomLine))
+	{
+		return false;
+	}
+
+	m_layout = static_cast<BannerLayout>(layout);
+	m_pageCountXAxis = pageCountX;
+	m_pageCountYAxis = pageCountY;
+	m_verticalFill = vFill;
+	m_horizontalFill = hFill;
+	m_verticalAlign = static_cast<BannerVerticalAlignment>(vAlign);
+	m_horizontalAlign = static_cast<BannerHorizontalAlignment>(hAlign);
+	m_easyGluePrintActive = easyGlueActive;
+	m_easyGlueMarginVisible = easyGlueVisible;
+	m_easyGlueMarginMm = easyGlueMarginMm;
+	*m_topLine = std::move(topLine);
+	*m_bottomLine = std::move(bottomLine);
+
 	return true;
 }

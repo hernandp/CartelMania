@@ -20,6 +20,7 @@
 #pragma once
 #include <vector>
 #include <unordered_map>
+#include <cwchar>
 
 enum class ColorPropertyClass
 {
@@ -107,6 +108,26 @@ inline const wchar_t* ColorPropertyClassToW(ColorPropertyClass pc)
 
 	return strMap[pc];
 };
+
+// ----------------------------------------------------------------------------
+
+inline bool ColorPropertyClassFromW(const wchar_t* value, ColorPropertyClass& pc)
+{
+	if (value == nullptr)
+		return false;
+
+	for (int i = 0; i <= static_cast<int>(ColorPropertyClass::Highlight_Outline); ++i)
+	{
+		auto candidate = static_cast<ColorPropertyClass>(i);
+		if (std::wcscmp(ColorPropertyClassToW(candidate), value) == 0)
+		{
+			pc = candidate;
+			return true;
+		}
+	}
+
+	return false;
+}
 
 // ----------------------------------------------------------------------------
 
