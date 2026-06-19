@@ -331,7 +331,7 @@ bool Banner::DeserializeBannerLine(pugi::xml_node &root, const std::wstring node
 		App()->GetEffectTable()->LookupName(effectName.value());
 		bannerLine.SetTextFx(effectName.value());
 	}
-	catch (...)
+	catch (const std::exception&)
 	{
 		return false;
 	}
@@ -354,7 +354,7 @@ bool Banner::DeserializeBannerLine(pugi::xml_node &root, const std::wstring node
 			bannerLine.GetTextFx()->GetColorPropertyValue(fxClass);
 			App()->GetColorTable()->LookupName(fxValueAttr.value());
 		}
-		catch (...)
+		catch (const std::exception&)
 		{
 			return false;
 		}

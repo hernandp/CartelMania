@@ -127,10 +127,13 @@ int CartelManiaApp::Run()
 		m_mainWindow->ShowWindow(SW_SHOWDEFAULT);
 		m_mainWindow->UpdateWindow();
 
-		BOOL bRet;
-		while ((bRet = GetMessage(&msg, 0, 0, 0)) != 0)
+		while (true)
 		{
-			XASSERT(bRet != -1);
+			BOOL result = GetMessage(&msg, 0, 0, 0);
+			if (result == -1)
+				throw std::runtime_error("Cannot read the Windows message queue.");
+			if (result == 0)
+				break;
 
 			if (!IsDialogMessage(*m_mainWindow, &msg))
 			{

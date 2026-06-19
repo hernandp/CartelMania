@@ -34,6 +34,88 @@
 
 using namespace std;
 
+namespace
+{
+	bool IsUnset(const POINT& value)
+	{
+		return value.x == -1 && value.y == -1;
+	}
+
+	template <class TToolWindow>
+	void ToggleFixedToolWindow(TToolWindow& toolWindow, HWND owner, const POINT& position)
+	{
+		if (toolWindow.m_hWnd && toolWindow.IsWindowVisible())
+		{
+			toolWindow.ShowWindow(SW_HIDE);
+			return;
+		}
+
+		if (!toolWindow.m_hWnd)
+		{
+			HWND toolHandle = toolWindow.Create(owner);
+			XASSERT(toolHandle);
+			if (!toolHandle)
+				return;
+		}
+
+		toolWindow.SetWindowPos(nullptr, position.x, position.y, 0, 0, SWP_NOZORDER | SWP_NOSIZE);
+		toolWindow.ShowWindow(SW_SHOWNA);
+	}
+
+	template <class TToolWindow>
+	void ToggleResizableToolWindow(TToolWindow& toolWindow, HWND owner, const POINT& position, const POINT& size)
+	{
+		if (toolWindow.m_hWnd && toolWindow.IsWindowVisible())
+		{
+			toolWindow.ShowWindow(SW_HIDE);
+			return;
+		}
+
+		if (!toolWindow.m_hWnd)
+		{
+			RECT initialRect = { position.x, position.y, position.x + size.x, position.y + size.y };
+			HWND toolHandle = toolWindow.Create(owner, initialRect);
+			XASSERT(toolHandle);
+			if (!toolHandle)
+				return;
+		}
+
+		toolWindow.SetWindowPos(nullptr, position.x, position.y, size.x, size.y, SWP_NOZORDER);
+		toolWindow.ShowWindow(SW_SHOWNA);
+	}
+
+	class CManagedPrintPreviewWindow : public CPrintPreviewWindowImpl<CManagedPrintPreviewWindow>
+	{
+	public:
+		DECLARE_WND_CLASS_EX(L"CartelMania_PrintPreview", CS_VREDRAW | CS_HREDRAW, -1)
+
+		bool OpenDefaultPrinter(const DEVMODE* devMode)
+		{
+			return m_ownedPrinter.OpenDefaultPrinter(devMode);
+		}
+
+		HANDLE GetPrinterHandle() const
+		{
+			return m_ownedPrinter.m_hPrinter;
+		}
+
+		void EnableAutoDelete()
+		{
+			m_autoDelete = true;
+		}
+
+		void OnFinalMessage(HWND)
+		{
+			if (m_autoDelete)
+				delete this;
+		}
+
+	private:
+		CPrinter m_ownedPrinter;
+		bool m_autoDelete = false;
+	};
+}
+
 // ---------------------------------------------------------------------------
 
 LRESULT CManiaMainWnd::OnFileNew(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL & bHandled)
@@ -48,18 +130,29 @@ LRESULT CManiaMainWnd::OnFileOpen(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL
 	fd.m_ofn.Flags |= OFN_FILEMUSTEXIST;
 	if ((fd.DoModal(m_hWnd) == IDOK) && fd.m_szFileName)
 	{
-		ptrdiff_t errorOffset;
+		ptrdiff_t errorOffset = 0;
 		if (!App()->GetBanner()->Deserialize(fd.m_szFileName, errorOffset))
 		{
-			MessageBox(L"Cannot open this file. Check if it's a valid CartelMania file.", L"Error", MB_OK | MB_ICONERROR);
+			wchar_t message[256];
+			if (errorOffset > 0)
+			{
+				StringCchPrintf(message, _countof(message),
+					L"Cannot open this CartelMania file. XML parsing failed near offset %td.", errorOffset);
+			}
+			else
+			{
+				StringCchCopy(message, _countof(message),
+					L"Cannot open this file. Check if it's a valid CartelMania file.");
+			}
+
+			MessageBox(message, L"Open Error", MB_OK | MB_ICONERROR);
+			return 0;
 		}
-		else
-		{
-			FixupSelectionByLayout();
-			m_pageDADirty = true;
-			Invalidate(TRUE);
-			NotifyActiveToolboxes(NOTIFY_ALL);
-		}
+
+		FixupSelectionByLayout();
+		m_pageDADirty = true;
+		Invalidate(TRUE);
+		NotifyActiveToolboxes(NOTIFY_ALL);
 	}
 
 	return 0;
@@ -67,10 +160,13 @@ LRESULT CManiaMainWnd::OnFileOpen(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL
 
 LRESULT CManiaMainWnd::OnFileSave(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL & bHandled)
 {
-	CFileDialog fd(FALSE, L".cmania", NULL, 6,L"Cartelmania Files (*.cmania)\0*.cmania\0\0", this->m_hWnd);
-	if ( (fd.DoModal(m_hWnd) == IDOK) && fd.m_szFileName)
+	CFileDialog fd(FALSE, L".cmania", NULL, 6, L"Cartelmania Files (*.cmania)\0*.cmania\0\0", this->m_hWnd);
+	if ((fd.DoModal(m_hWnd) == IDOK) && fd.m_szFileName)
 	{
-		App()->GetBanner()->Serialize(fd.m_szFileName);
+		if (!App()->GetBanner()->Serialize(fd.m_szFileName))
+		{
+			MessageBox(L"Cannot save the CartelMania file.", L"Save Error", MB_OK | MB_ICONERROR);
+		}
 	}
 
 	return 0;
@@ -448,29 +544,11 @@ void CManiaMainWnd::DrawClientArea(CDCHandle hDC)
 
 LRESULT CManiaMainWnd::OnEditText(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL & bHandled)
 {
-	if (m_textEditToolWnd && m_textEditToolWnd.IsWindowVisible())
-	{
-		m_textEditToolWnd.ShowWindow(SW_HIDE);
-	}
-	else
-	{
-		if (!m_textEditToolWnd.m_hWnd)
-			XASSERT(m_textEditToolWnd.Create(m_hWnd));
+	POINT position = App()->GetSettings()->lastTextEditToolPos;
+	if (IsUnset(position))
+		position = { 0, 0 };
 
-		auto lastX = App()->GetSettings()->lastTextEditToolPos.x;
-		auto lastY = App()->GetSettings()->lastTextEditToolPos.y;
-
-		if (lastX == -1 && lastY == -1)
-		{
-			// Position default 
-			lastX = 0;
-			lastY = 0;
-		}
-
-		m_textEditToolWnd.SetWindowPos(nullptr, lastX, lastY, -1, -1, SWP_NOZORDER | SWP_NOSIZE);
-		m_textEditToolWnd.ShowWindow(SW_SHOWNA);
-	}
-
+	ToggleFixedToolWindow(m_textEditToolWnd, m_hWnd, position);
 	return 0;
 }
 
@@ -527,68 +605,26 @@ LRESULT CManiaMainWnd::OnDebugDrawBoundingRects(WORD wNotifyCode, WORD wID, HWND
 
 LRESULT CManiaMainWnd::OnLayoutSetupTool(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL & bHandled)
 {
-	if (m_layoutSetupToolWnd && m_layoutSetupToolWnd.IsWindowVisible())
-	{
-		m_layoutSetupToolWnd.ShowWindow(SW_HIDE);
-	}
-	else
-	{
-		if (!m_layoutSetupToolWnd.m_hWnd)
-			XASSERT(m_layoutSetupToolWnd.Create(m_hWnd));
+	POINT position = App()->GetSettings()->lastLayoutEditToolPos;
+	if (IsUnset(position))
+		position = { 0, 0 };
 
-		auto lastX = App()->GetSettings()->lastLayoutEditToolPos.x;
-		auto lastY = App()->GetSettings()->lastLayoutEditToolPos.y;
-
-		if (lastX == -1 && lastY == -1)
-		{
-			// Position default 
-			lastX = 0;
-			lastY = 0;
-		}
-
-		m_layoutSetupToolWnd.SetWindowPos(nullptr, lastX, lastY, -1, -1, SWP_NOZORDER | SWP_NOSIZE);
-		m_layoutSetupToolWnd.ShowWindow(SW_SHOWNA);
-	}
+	ToggleFixedToolWindow(m_layoutSetupToolWnd, m_hWnd, position);
 	return 0L;
 }
 
 LRESULT CManiaMainWnd::OnLineLayoutTool(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL& bHandled)
 {
-	if (m_lineLayoutToolWnd.m_hWnd && m_lineLayoutToolWnd.IsWindowVisible())
-	{
-		m_lineLayoutToolWnd.ShowWindow(SW_HIDE);
-	}
-	else
-	{
-		auto lastX = App()->GetSettings()->lastLineLayoutToolPos.x;
-		auto lastY = App()->GetSettings()->lastLineLayoutToolPos.y;
-		auto lastSizeX = App()->GetSettings()->lastLineLayoutToolSize.x;
-		auto lastSizeY = App()->GetSettings()->lastLineLayoutToolSize.y;
+	POINT position = App()->GetSettings()->lastLineLayoutToolPos;
+	POINT size = App()->GetSettings()->lastLineLayoutToolSize;
+	if (IsUnset(position))
+		position = { 0, 0 };
+	if (IsUnset(size))
+		size = { 150, 275 };
 
-		if (lastX == -1 && lastY == -1)
-		{
-			// Position defaults
-			lastX = 0;
-			lastY = 0;
-		}
-
-		if (lastSizeX == -1 && lastSizeY == -1)
-		{
-			// Size defaults
-			lastSizeX = 150;
-			lastSizeY = 275;
-		}
-
-		if (m_lineLayoutToolWnd.m_hWnd == nullptr)
-			XASSERT(m_lineLayoutToolWnd.Create(m_hWnd, RECT{ lastX,lastY,lastX + lastSizeX,lastY + lastSizeY }));
-
-		m_lineLayoutToolWnd.SetWindowPos(nullptr, lastX, lastY, lastSizeX, lastSizeY, SWP_NOZORDER);
-		m_lineLayoutToolWnd.ShowWindow(SW_SHOWNA);
-	}
-
+	ToggleResizableToolWindow(m_lineLayoutToolWnd, m_hWnd, position, size);
 	return 0L;
 }
-
 
 BannerLine* CManiaMainWnd::GetBannerLineFromSelState()
 {
@@ -623,110 +659,44 @@ void CManiaMainWnd::NotifyToolboxClose(HWND hWnd)
 
 LRESULT CManiaMainWnd::OnOpenColorTool(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL & bHandled)
 {
-	if (m_colorSelectToolWnd.m_hWnd && m_colorSelectToolWnd.IsWindowVisible())
+	POINT position = App()->GetSettings()->lastColorEditToolPos;
+	if (IsUnset(position))
 	{
-		m_colorSelectToolWnd.ShowWindow(SW_HIDE);
-	}
-	else
-	{
-		auto lastX = App()->GetSettings()->lastColorEditToolPos.x;
-		auto lastY = App()->GetSettings()->lastColorEditToolPos.y;
-
-		if (lastX == -1 && lastY == -1)
-		{
-			// Position defaults
-			RECT rc;
-			GetClientRect(&rc);
-			ClientToScreen(&rc);
-			lastX = rc.left;
-			lastY = rc.top;
-		}
-
-		if (m_colorSelectToolWnd.m_hWnd == nullptr)
-			XASSERT(m_colorSelectToolWnd.Create(m_hWnd));
-
-		m_colorSelectToolWnd.SetWindowPos(nullptr, lastX, lastY, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
-		m_colorSelectToolWnd.ShowWindow(SW_SHOWNA);
+		RECT clientRect;
+		GetClientRect(&clientRect);
+		ClientToScreen(&clientRect);
+		position = { clientRect.left, clientRect.top };
 	}
 
+	ToggleFixedToolWindow(m_colorSelectToolWnd, m_hWnd, position);
 	return 0L;
 }
 
 LRESULT CManiaMainWnd::OnOpenShapeTool(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL & bHandled)
 {
-	if (m_shapeSelectToolWnd && m_shapeSelectToolWnd.IsWindowVisible())
-	{
-		m_shapeSelectToolWnd.ShowWindow(SW_HIDE);
-	}
-	else
-	{
-		auto lastX = App()->GetSettings()->lastShapeEditToolPos.x;
-		auto lastY = App()->GetSettings()->lastShapeEditToolPos.y;
-		auto lastSizeX = App()->GetSettings()->lastShapeEditToolSize.x;
-		auto lastSizeY = App()->GetSettings()->lastShapeEditToolSize.y;
+	POINT position = App()->GetSettings()->lastShapeEditToolPos;
+	POINT size = App()->GetSettings()->lastShapeEditToolSize;
+	if (IsUnset(position))
+		position = { 0, 0 };
+	if (IsUnset(size))
+		size = { 150, 275 };
 
-		if (lastX == -1 && lastY == -1)
-		{
-			// Position defaults
-			lastX = 0;
-			lastY = 0;
-		}
-
-		if (lastSizeX == -1 && lastSizeY == -1)
-		{
-			// Size defaults
-			lastSizeX = 150;
-			lastSizeY = 275;
-		}
-
-		if (m_shapeSelectToolWnd.m_hWnd == nullptr)
-			XASSERT(m_shapeSelectToolWnd.Create(m_hWnd, RECT{ lastX,lastY,lastX + lastSizeX,lastY + lastSizeY }));
-
-		m_shapeSelectToolWnd.SetWindowPos(nullptr, lastX, lastY, lastSizeX, lastSizeY, SWP_NOZORDER);
-		m_shapeSelectToolWnd.ShowWindow(SW_SHOWNA);
-	}
-
+	ToggleResizableToolWindow(m_shapeSelectToolWnd, m_hWnd, position, size);
 	return 0L;
 }
-
 
 LRESULT CManiaMainWnd::OnOpenEffectTool(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL & bHandled)
 {
-	if (m_effectToolWnd && m_effectToolWnd.IsWindowVisible())
-	{
-		m_effectToolWnd.ShowWindow(SW_HIDE);
-	}
-	else
-	{
-		auto lastX = App()->GetSettings()->lastEffectToolPos.x;
-		auto lastY = App()->GetSettings()->lastEffectToolPos.y;
-		auto lastSizeX = App()->GetSettings()->lastEffectToolSize.x;
-		auto lastSizeY = App()->GetSettings()->lastEffectToolSize.y;
+	POINT position = App()->GetSettings()->lastEffectToolPos;
+	POINT size = App()->GetSettings()->lastEffectToolSize;
+	if (IsUnset(position))
+		position = { 0, 0 };
+	if (IsUnset(size))
+		size = { 150, 275 };
 
-		if (lastX == -1 && lastY == -1)
-		{
-			// Position defaults
-			lastX = 0;
-			lastY = 0;
-		}
-
-		if (lastSizeX == -1 && lastSizeY == -1)
-		{
-			// Size defaults
-			lastSizeX = 150;
-			lastSizeY = 275;
-		}
-
-		if (m_effectToolWnd.m_hWnd == nullptr)
-			XASSERT(m_effectToolWnd.Create(m_hWnd, RECT{ lastX,lastY,lastX + lastSizeX,lastY + lastSizeY }));
-
-		m_effectToolWnd.SetWindowPos(nullptr, lastX, lastY, lastSizeX, lastSizeY, SWP_NOZORDER);
-		m_effectToolWnd.ShowWindow(SW_SHOWNA);
-	}
-
+	ToggleResizableToolWindow(m_effectToolWnd, m_hWnd, position, size);
 	return 0L;
 }
-
 
 LRESULT CManiaMainWnd::OnPrint(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL& bHandled)
 {
@@ -758,21 +728,30 @@ LRESULT CManiaMainWnd::OnPrint(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL& b
 
 LRESULT CManiaMainWnd::OnPrintPreview(WORD wNotifyCode, WORD wID, HWND hWndCtl, BOOL& bHandled)
 {
-	CPrinter printer;
-	if (printer.OpenDefaultPrinter(App()->GetDevMode()->m_pDevMode))
+	auto previewWindow = std::make_unique<CManagedPrintPreviewWindow>();
+	if (!previewWindow->OpenDefaultPrinter(App()->GetDevMode()->m_pDevMode))
 	{
-		CPrintPreviewWindow* prnPreWnd = new CPrintPreviewWindow;
-		int pageCountX = App()->GetBanner()->GetPageCountXAxis();
-		int pageCountY = App()->GetBanner()->GetPageCountYAxis();
-		int totalPageCount = pageCountX * pageCountY;
-		m_printJobInfo.m_pageCountX = pageCountX;
-		m_printJobInfo.m_pageCountY = pageCountY;
-
-		prnPreWnd->SetPrintPreviewInfo(printer, App()->GetDevMode()->m_pDevMode, &m_printJobInfo, 0, totalPageCount-1);
-		prnPreWnd->SetPage(1);
-		XASSERT(prnPreWnd->Create(*this, rcDefault, L"Print Preview", WS_OVERLAPPEDWINDOW, WS_EX_CLIENTEDGE));
-		prnPreWnd->ShowWindow(SW_SHOWNORMAL);
+		MessageBox(L"Cannot open the default printer for print preview.", L"Print Preview Error", MB_OK | MB_ICONERROR);
+		return 0L;
 	}
+
+	int pageCountX = App()->GetBanner()->GetPageCountXAxis();
+	int pageCountY = App()->GetBanner()->GetPageCountYAxis();
+	int totalPageCount = pageCountX * pageCountY;
+	m_printJobInfo.m_pageCountX = pageCountX;
+	m_printJobInfo.m_pageCountY = pageCountY;
+
+	previewWindow->SetPrintPreviewInfo(previewWindow->GetPrinterHandle(), App()->GetDevMode()->m_pDevMode,
+		&m_printJobInfo, 0, totalPageCount - 1);
+	previewWindow->SetPage(0);
+	if (!previewWindow->Create(*this, rcDefault, L"Print Preview", WS_OVERLAPPEDWINDOW, WS_EX_CLIENTEDGE))
+	{
+		MessageBox(L"Cannot create the print preview window.", L"Print Preview Error", MB_OK | MB_ICONERROR);
+		return 0L;
+	}
+
+	previewWindow->EnableAutoDelete();
+	previewWindow.release()->ShowWindow(SW_SHOWNORMAL);
 	return 0L;
 }
 

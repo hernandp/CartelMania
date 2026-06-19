@@ -44,10 +44,25 @@ processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 	_In_ LPSTR lpCmdLine, _In_ int nShowCmd)
 {
-	GdiPlusEngine gdiplus;
-	XASSERT(gdiplus.IsInitOk());
+	try
+	{
+		GdiPlusEngine gdiplus;
+		if (!gdiplus.IsInitOk())
+			throw std::runtime_error("Cannot initialize GDI+.");
 
-	AtlInitCommonControls(ICC_WIN95_CLASSES);
-	CartelManiaApp app;
-	return app.Run();
+		AtlInitCommonControls(ICC_WIN95_CLASSES);
+		CartelManiaApp app;
+		return app.Run();
+	}
+	catch (const std::exception& ex)
+	{
+		MessageBoxA(nullptr, ex.what(), "CartelMania - Fatal Error", MB_OK | MB_ICONERROR);
+	}
+	catch (...)
+	{
+		MessageBoxW(nullptr, L"CartelMania encountered an unexpected error and must close.",
+			L"CartelMania - Fatal Error", MB_OK | MB_ICONERROR);
+	}
+
+	return static_cast<int>(ERROR_UNHANDLED_EXCEPTION);
 }
