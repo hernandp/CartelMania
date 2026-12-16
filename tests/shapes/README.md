@@ -1,16 +1,16 @@
-# Verification of the 16 original CartelMania shapes
+# CartelMania shape verification
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png obj\shapes\concave-up.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All sixteen shapes are always tested.
+Trailing filenames are optional. All seventeen shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
-It resolves all 16 original XML identifiers and checks five heights at
+It resolves all 16 original XML identifiers plus Concave Up and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
 vertical coordinate is `x/2 + y*(1-x)` for Right Pennant and
 `(1-x)/2 + y*x` for Left Pennant. The center stays at half height
@@ -93,19 +93,30 @@ samples at y=710, with the cap line at y=72. Rounded letters can overshoot.
 The raw path doubles the source height before fitting. KeepAspect would
 retain that stretch, but the application currently uses ScaleToFit.
 
+Concave Up holds the top at y=27 across x=205..2132 in the DOS reference.
+The baseline rises from y=755 at the ends to y=483 in the middle. The
+test checks 21 baseline samples within three pixels and verifies that
+the selector lists Concave Up immediately after the original 16 shapes.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
 Taper Left (712 by 355), Taper Right (725 by 355), Arch Down
 (1072 by 355), Arch Up (1028 by 355), Advancing Wave (1070 by 355)
-Receding Wave (1091 by 355), Ribbon (875 by 355) and Rectangle
-(1247 by 355), matching their
+Receding Wave (1091 by 355), Ribbon (875 by 355), Rectangle
+(1247 by 355) and Concave Up (939 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
 Ignore glyph design, page guides and rasterization. Keep images untracked.
 
 ## Manual editor checklist
+
+- [ ] Open `concave-up.cmania`. Confirm Concave Up is selected after Ribbon.
+      Switch between Rectangle and Concave Up using HHHHH. Check that the
+      tops stay level and the middle H is about 63% as tall as the end Hs.
+      Save a copy and reopen it. Verify `Shape="Concave Up"` on TopLine
+      and `Shape="Rectangle"` on BottomLine.
 
 - [ ] Select both pennants and both flags with Cartelmania in Impact and Scale to Fit.
       Check straight tapers and unclipped edges against DOS. Only pennants end

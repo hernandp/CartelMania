@@ -130,4 +130,12 @@ void ShapeTable::Init()
 		[ribbonEdge](float x) { return ribbonEdge(x, -35.0f); },
 		[ribbonEdge](float x) { return ribbonEdge(x, 35.0f); })));
 
+	// Keep the top level. The DOS baseline drops 272 pixels from center to ends.
+	m_table.push_back(std::make_pair(L"Concave Up", ShapeFunc(
+		[](float) { return 0.0f; },
+		[](float x) {
+			const float z = 2.0f*x - 1.0f;
+			const float z2 = z*z;
+			return (272.0f / 456.0f) * z2 * (0.75f + 0.25f*z2);
+		})));
 }
