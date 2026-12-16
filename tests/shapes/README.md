@@ -4,13 +4,13 @@ From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png obj\shapes\concave-up.png obj\shapes\concave-down.png obj\shapes\convex-up.png obj\shapes\convex-down.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png obj\shapes\concave-up.png obj\shapes\concave-down.png obj\shapes\convex-up.png obj\shapes\convex-down.png obj\shapes\double-concave.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All twenty shapes are always tested.
+Trailing filenames are optional. All 21 shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
-It resolves all 20 XML identifiers and checks five heights at
+It resolves all 21 XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
 vertical coordinate is `x/2 + y*(1-x)` for Right Pennant and
 `(1-x)/2 + y*x` for Left Pennant. The center stays at half height
@@ -113,6 +113,11 @@ baseline drops from about y=482 at the ends to y=752 at the center.
 The drop is 10 pixels deeper than the fitted Convex Up rise. The test
 checks 23 baseline samples within three pixels.
 
+Double Concave spans x=368..1955 in the DOS reference. Its center runs
+from y=234 to y=555. Both edges expand outward by about 200 pixels at
+the ends, keeping the centerline level. The test checks 10 upper-edge
+samples within five pixels and 25 baseline samples within three pixels.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
@@ -120,13 +125,18 @@ Taper Left (712 by 355), Taper Right (725 by 355), Arch Down
 (1072 by 355), Arch Up (1028 by 355), Advancing Wave (1070 by 355)
 Receding Wave (1091 by 355), Ribbon (875 by 355), Rectangle
 (1247 by 355), Concave Up (939 by 355), Concave Down (1015 by 355)
-Convex Up (1104 by 355) and Convex Down (1119 by 355), matching their
+Convex Up (1104 by 355), Convex Down (1119 by 355) and Double Concave (833 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
 Ignore glyph design, page guides and rasterization. Keep images untracked.
 
 ## Manual editor checklist
+
+- [ ] Open `double-concave.cmania`. Confirm Double Concave follows Convex Down.
+      With HHHHH, check for equal end heights, a level centerline and a middle
+      H about 45% as tall as the ends. Save a copy and reopen it. Check for
+      `Shape="Double Concave"` on TopLine and `Shape="Rectangle"` on BottomLine.
 
 - [ ] Open `convex-down.cmania`. Confirm Convex Down follows Convex Up.
       With HHHHH, check for level tops and equal end heights about 63% of

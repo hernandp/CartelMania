@@ -158,4 +158,14 @@ void ShapeTable::Init()
 			const float u = 4.0f*x*(1.0f - x);
 			return u * (360.0f - u * (130.0f - 40.0f*u)) / 451.0f;
 		})));
+
+	// Each edge expands by 200 DOS pixels from the 321-pixel center span.
+	const auto doubleConcaveEdge = [](float x) {
+		const float z = 2.0f*x - 1.0f;
+		const float z2 = z*z;
+		return (200.0f / 321.0f) * z2 * (0.75f + 0.25f*z2);
+	};
+	m_table.push_back(std::make_pair(L"Double Concave", ShapeFunc(
+		[doubleConcaveEdge](float x) { return -doubleConcaveEdge(x); },
+		doubleConcaveEdge)));
 }
