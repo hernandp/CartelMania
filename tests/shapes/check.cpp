@@ -134,7 +134,7 @@ int wmain(int argc, wchar_t** argv)
 		const auto& rightFlag = table.LookupName(L"Right Flag");
 		const auto& leftFlag = table.LookupName(L"Left Flag");
 		CheckDosEnvelope(right, 0x9f5a6fcdu, "Incorrect Right Pennant profile");
-		CheckTaper(left, 0.f, 1.f, "Incorrect Left Pennant taper");
+		CheckDosEnvelope(left, 0xaf82afcdu, "Incorrect Left Pennant profile");
 		CheckTaper(rightFlag, 1.f, 0.25f, "Incorrect Right Flag taper");
 		CheckTaper(leftFlag, 0.25f, 1.f, "Incorrect Left Flag taper");
 		const auto& slashUp = table.LookupName(L"Slash Up");

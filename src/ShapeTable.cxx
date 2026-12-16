@@ -39,9 +39,7 @@ void ShapeTable::Init()
 
 	m_table.push_back(std::make_pair(L"Right Pennant", MakeLinearEnvelope(0.0f, 0.5f, true)));
 
-	m_table.push_back(std::make_pair(L"Left Pennant", ShapeFunc(
-		[](float x) { return 1.0f - x; },
-		[](float x) { return x; })));
+	m_table.push_back(std::make_pair(L"Left Pennant", MakeLinearEnvelope(0.5f, 0.0f, true)));
 
 	m_table.push_back(std::make_pair(L"Right Flag", ShapeFunc(
 		[](float x) { return 0.75f * x; },
