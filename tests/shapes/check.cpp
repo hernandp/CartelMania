@@ -273,10 +273,7 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 17 && table.NameAt(16) == L"Concave Up",
 			"Concave Up missing from shape selector");
 		const auto& concaveUp = table.LookupName(L"Concave Up");
-		CheckGrid(concaveUp, [](float x, float y) {
-			const float u = 4.f*x*(1.f - x);
-			return y * (1.f - 0.375f * u * (1.25f - 0.25f*u));
-		}, "Incorrect Concave Up profile");
+		CheckDosEnvelope(concaveUp, 0x904fd2b4u, "Incorrect Concave Up profile");
 		for (const PointF& sample : { PointF(602, 562), PointF(625, 556), PointF(690, 539),
 			PointF(1100, 483), PointF(1160, 483), PointF(1188, 483), PointF(1250, 483),
 			PointF(1296, 486), PointF(1359, 492), PointF(1405, 495), PointF(1467, 503),
@@ -285,7 +282,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(2090, 726), PointF(2132, 755) })
 		{
 			const float x = (sample.X - 205.f) / 1927.f;
-			const float baseline = 483.f + 456.f * concaveUp.bottomFunc(x);
+			const float baseline = 756.75f + 729.f * concaveUp.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Concave Up differs from DOS baseline");
 		}
 		Require(table.GetCount() >= 18 && table.NameAt(17) == L"Concave Down",

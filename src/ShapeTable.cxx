@@ -84,9 +84,8 @@ void ShapeTable::Init()
 		{ 6144, 80, 0, 176, 8192, 0 },
 		{ 16384, 80, 8192, 176, 16384, 10240 })));
 
-	const auto concaveEdge = [edgeCurve](float x) { return 0.6f * edgeCurve(x); };
 	m_table.push_back(std::make_pair(L"Concave Up", ShapeFunc(
-		[](float) { return 0.0f; }, concaveEdge)));
+		flat, MakeBezierEdge({ 16384, 64, 8192, 192, 8192, 16384 }, false))));
 
 	m_table.push_back(std::make_pair(L"Concave Down", ShapeFunc(
 		MakeBezierEdge({ 0, 64, 8192, 192, 8192, 0 }, true), flat)));
