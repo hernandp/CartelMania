@@ -187,7 +187,23 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 617.f + 596.f * archDown.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Arch Down differs from DOS baseline");
 		}
-		Require(argc <= 12, "Expected up to eleven PNG paths (see tests/shapes/README.md)");
+		const auto& archUp = table.LookupName(L"Arch Up");
+		CheckGrid(archUp, [](float x, float y) {
+			const float z = 2.f*x - 1.f;
+			const float offset = 140.f * (0.75f*z*z + 0.25f*z*z*z*z);
+			return (596.f*y + offset) / 736.f;
+		}, "Incorrect Arch Up profile");
+		for (const PointF& sample : { PointF(547, 662), PointF(570, 659), PointF(641, 650),
+			PointF(1090, 621), PointF(1161, 621), PointF(1257, 621), PointF(1377, 624),
+			PointF(1498, 632), PointF(1700, 650), PointF(1722, 653), PointF(1794, 662),
+			PointF(1858, 670), PointF(1925, 682), PointF(1947, 688), PointF(2019, 703),
+			PointF(2228, 758) })
+		{
+			const float x = (sample.X - 108.f) / 2121.f;
+			const float baseline = 760.f + 596.f * archUp.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.f, "Arch Up differs from DOS baseline");
+		}
+		Require(argc <= 13, "Expected up to twelve PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -208,9 +224,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(taperLeft, argv[9], 712);
 		if (argc >= 11)
 			Render(taperRight, argv[10], 725);
-		if (argc == 12)
+		if (argc >= 12)
 			Render(archDown, argv[11], 1072);
-		puts("Pennants, flags, slashes, tapers and Arch Down passed (505 points each)");
+		if (argc == 13)
+			Render(archUp, argv[12], 1028);
+		puts("Pennants, flags, slashes, tapers and both arches passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{

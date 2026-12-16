@@ -1,14 +1,14 @@
-# Pennant, flag, slash, taper and Arch Down verification
+# Pennant, flag, slash, taper and arch verification
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All eleven shapes are always tested.
+Trailing filenames are optional. All twelve shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
 It resolves all 16 original XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
@@ -67,11 +67,16 @@ spans y=96..690 at x=1945, approximately 596 pixels. A symmetric quartic
 curve fits the 140-pixel drop while preserving vertical spans. The test
 checks 16 baseline samples with a three-pixel tolerance.
 
+Arch Up reverses that displacement. Its DOS reference spans x=108..2229.
+The baseline rises from y=758 near the right edge to y=621 near the center.
+The fitted curve uses y=760 at the ends and y=620 at the center. The test
+checks 16 independent Arch Up samples with the same three-pixel tolerance.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
-Taper Left (712 by 355), Taper Right (725 by 355) and Arch Down
-(1072 by 355), matching their
+Taper Left (712 by 355), Taper Right (725 by 355), Arch Down
+(1072 by 355) and Arch Up (1028 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
@@ -99,6 +104,8 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
 - [ ] Compare Arch Down with the DOS reference using Cartelmania. With HHHHH,
       check that both ends align, the center drops about 23.5% of a letter
       height and vertical strokes retain their height.
+- [ ] Repeat with Arch Up. Check that the center rises by the same amount,
+      both ends stay level with each other and the middle letters are unclipped.
 - [ ] Check Solid, outline and shadow rendering in the editor and print preview.
 - [ ] Open an existing document for each shape, save a copy and reopen it.
       Verify selection, appearance and the exact English XML name (e.g. `Shape="Right Flag"`).

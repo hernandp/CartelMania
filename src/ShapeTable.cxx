@@ -107,9 +107,8 @@ void ShapeTable::Init()
 	};
 	m_table.push_back(std::make_pair(L"Arch Down", ShapeFunc(archDown, archDown)));
 
-	m_table.push_back(std::make_pair(L"Arch Up", ShapeFunc(
-		[](float x) { return -sinf(PI * x); },
-		[](float x) { return -sinf(PI * x); })));
+	const auto archUp = [archDown](float x) { return -archDown(x); };
+	m_table.push_back(std::make_pair(L"Arch Up", ShapeFunc(archUp, archUp)));
 
 	m_table.push_back(std::make_pair(L"Advancing Wave", ShapeFunc(
 		[](float x) { return (sinf(2 * PI * x) + 1.0f) / 2.0f; },
