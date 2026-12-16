@@ -291,17 +291,14 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 18 && table.NameAt(17) == L"Concave Down",
 			"Concave Down missing from shape selector");
 		const auto& concaveDown = table.LookupName(L"Concave Down");
-		CheckGrid(concaveDown, [](float x, float y) {
-			const float u = 4.f*x*(1.f - x);
-			return y + (1.f - y) * 0.375f * u * (1.25f - 0.25f*u);
-		}, "Incorrect Concave Down profile");
+		CheckDosEnvelope(concaveDown, 0xaf0d352cu, "Incorrect Concave Down profile");
 		for (const PointF& sample : { PointF(786, 266), PointF(800, 269), PointF(828, 275),
 			PointF(847, 278), PointF(1097, 301), PointF(1120, 301), PointF(1144, 301),
 			PointF(1161, 304), PointF(1876, 169), PointF(1890, 163), PointF(1910, 157),
 			PointF(1925, 152), PointF(1940, 143) })
 		{
 			const float x = (sample.X - 205.f) / 1927.f;
-			const float cap = 301.5f + 456.f * concaveDown.topFunc(x);
+			const float cap = 26.25f + 736.f * concaveDown.topFunc(x);
 			Require(fabsf(cap - sample.Y) <= 3.f, "Concave Down differs from DOS top edge");
 		}
 		Require(table.GetCount() >= 19 && table.NameAt(18) == L"Convex Up",

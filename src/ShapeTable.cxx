@@ -89,8 +89,7 @@ void ShapeTable::Init()
 		[](float) { return 0.0f; }, concaveEdge)));
 
 	m_table.push_back(std::make_pair(L"Concave Down", ShapeFunc(
-		[concaveEdge](float x) { return -concaveEdge(x); },
-		[](float) { return 0.0f; })));
+		MakeBezierEdge({ 0, 64, 8192, 192, 8192, 0 }, true), flat)));
 
 	// Raise the cap line by 260 pixels at the center of a 461-pixel end height.
 	m_table.push_back(std::make_pair(L"Convex Up", ShapeFunc(
