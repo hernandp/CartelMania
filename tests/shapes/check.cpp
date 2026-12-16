@@ -9,7 +9,8 @@ static void Require(bool ok, const char* message)
 		throw std::runtime_error(message);
 }
 
-static void CheckTaper(const ShapeFunc& shape, float leftHeight, float rightHeight, const char* error)
+static void CheckGrid(const ShapeFunc& shape, const std::function<float(float, float)>& expectedY,
+	const char* error)
 {
 	// Offset, non-square source bounds expose normalization mistakes.
 	std::vector<PointF> grid;
@@ -32,10 +33,16 @@ static void CheckTaper(const ShapeFunc& shape, float leftHeight, float rightHeig
 		// ShapePath returns local coordinates. ScaleToFit normalizes the output height.
 		Require(fabsf(p.X / 200.f - x) < 1e-5f, "Horizontal displacement");
 		const float actual = (p.Y - bounds.Y) / bounds.Height;
-		const float height = leftHeight*(1-x) + rightHeight*x;
-		const float expected = 0.5f + (y - 0.5f) * height;
-		Require(fabsf(actual - expected) < 1e-5f, error);
+		Require(fabsf(actual - expectedY(x, y)) < 1e-5f, error);
 	}
+}
+
+static void CheckTaper(const ShapeFunc& shape, float leftHeight, float rightHeight, const char* error)
+{
+	CheckGrid(shape, [=](float x, float y) {
+		const float height = leftHeight*(1-x) + rightHeight*x;
+		return 0.5f + (y - 0.5f) * height;
+	}, error);
 }
 
 static void Render(const ShapeFunc& shape, const wchar_t* filename)
@@ -95,16 +102,22 @@ int wmain(int argc, wchar_t** argv)
 		CheckTaper(left, 0.f, 1.f, "Incorrect Left Pennant taper");
 		CheckTaper(rightFlag, 1.f, 0.25f, "Incorrect Right Flag taper");
 		CheckTaper(leftFlag, 0.25f, 1.f, "Incorrect Left Flag taper");
-		Require(argc <= 5, "Usage: check.exe [right.png [left.png [right-flag.png [left-flag.png]]]]");
+		const auto& slashUp = table.LookupName(L"Slash Up");
+		CheckGrid(slashUp, [](float x, float y) {
+			return (61.f * (1.f - x) + 100.f * y) / 161.f;
+		}, "Incorrect Slash Up rise");
+		Require(argc <= 6, "Expected up to five PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
 			Render(left, argv[2]);
 		if (argc >= 4)
 			Render(rightFlag, argv[3]);
-		if (argc == 5)
+		if (argc >= 5)
 			Render(leftFlag, argv[4]);
-		puts("Right Pennant, Left Pennant, Right Flag and Left Flag passed (505 points each)");
+		if (argc == 6)
+			Render(slashUp, argv[5]);
+		puts("Both pennants, both flags and Slash Up passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
