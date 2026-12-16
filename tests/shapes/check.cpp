@@ -330,7 +330,27 @@ int wmain(int argc, wchar_t** argv)
 			const float cap = 292.f + 461.f * convexUp.topFunc(x);
 			Require(fabsf(cap - sample.Y) <= 3.f, "Convex Up differs from DOS top edge");
 		}
-		Require(argc <= 20, "Expected up to nineteen PNG paths (see tests/shapes/README.md)");
+		Require(table.GetCount() >= 20 && table.NameAt(19) == L"Convex Down",
+			"Convex Down missing from shape selector");
+		const auto& convexDown = table.LookupName(L"Convex Down");
+		CheckGrid(convexDown, [](float x, float y) {
+			const float z = 2.f*x - 1.f;
+			const float q = z*z;
+			const float height = 721.f - q * (220.f + q * (10.f + 40.f*q));
+			return y * height / 721.f;
+		}, "Incorrect Convex Down profile");
+		for (const PointF& sample : { PointF(505, 672), PointF(527, 678), PointF(550, 684), PointF(603, 696),
+			PointF(1085, 752), PointF(1120, 752), PointF(1161, 752), PointF(1190, 752),
+			PointF(1265, 749), PointF(1318, 749), PointF(1393, 743), PointF(1449, 740),
+			PointF(1524, 731), PointF(1741, 696), PointF(1763, 690), PointF(1838, 672),
+			PointF(1906, 655), PointF(1980, 631), PointF(2006, 623), PointF(2040, 611),
+			PointF(2081, 596), PointF(2250, 514), PointF(2306, 482) })
+		{
+			const float x = (sample.X - 32.f) / 2275.f;
+			const float baseline = 482.f + 451.f * convexDown.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.f, "Convex Down differs from DOS baseline");
+		}
+		Require(argc <= 21, "Expected up to twenty PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -367,9 +387,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(concaveUp, argv[17], 939);
 		if (argc >= 19)
 			Render(concaveDown, argv[18], 1015);
-		if (argc == 20)
+		if (argc >= 20)
 			Render(convexUp, argv[19], 1104);
-		puts("All 19 shapes passed (505 points each)");
+		if (argc == 21)
+			Render(convexDown, argv[20], 1119);
+		puts("All 20 shapes passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{

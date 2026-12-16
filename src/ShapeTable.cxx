@@ -150,4 +150,12 @@ void ShapeTable::Init()
 			return -u * (296.0f - 36.0f*u) / 461.0f;
 		},
 		[](float) { return 0.0f; })));
+
+	// The DOS baseline drops 270 pixels at the center from a 451-pixel end height.
+	m_table.push_back(std::make_pair(L"Convex Down", ShapeFunc(
+		[](float) { return 0.0f; },
+		[](float x) {
+			const float u = 4.0f*x*(1.0f - x);
+			return u * (360.0f - u * (130.0f - 40.0f*u)) / 451.0f;
+		})));
 }
