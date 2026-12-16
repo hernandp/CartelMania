@@ -118,9 +118,8 @@ void ShapeTable::Init()
 	};
 	m_table.push_back(std::make_pair(L"Advancing Wave", ShapeFunc(advancingWave, advancingWave)));
 
-	m_table.push_back(std::make_pair(L"Receding Wave", ShapeFunc(
-		[](float x) { return 1.0f-(sinf(2 * PI * x) + 1.0f) / 2.0f; },
-		[](float x) { return 1.0f-(sinf(2 * PI * x) + 1.0f) / 2.0f; })));
+	const auto recedingWave = [advancingWave](float x) { return -advancingWave(x); };
+	m_table.push_back(std::make_pair(L"Receding Wave", ShapeFunc(recedingWave, recedingWave)));
 
 	m_table.push_back(std::make_pair(L"Ribbon", ShapeFunc(
 		[](float x) { return (x <= 0.5f) ? -sinf(PI * x) : sinf(PI * x) - 2.0f; },

@@ -204,13 +204,14 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Arch Up differs from DOS baseline");
 		}
 		const auto& advancingWave = table.LookupName(L"Advancing Wave");
-		CheckGrid(advancingWave, [](float x, float y) {
+		const auto waveProfile = [](float x, float y) {
 			// On the 101-column grid the extrema occur at 18% and 82%.
 			const float amplitude = 53.437065f;
 			const float z = 1.f - 2.f*x;
 			const float offset = (z - z*z*z) * (128.f + 80.f * powf(z, 4.f));
 			return (627.f*y + amplitude + offset) / (627.f + 2.f*amplitude);
-		}, "Incorrect Advancing Wave profile");
+		};
+		CheckGrid(advancingWave, waveProfile, "Incorrect Advancing Wave profile");
 		for (const PointF& sample : { PointF(453, 758), PointF(522, 758), PointF(548, 755),
 			PointF(620, 752), PointF(1095, 711), PointF(1167, 706), PointF(1200, 700),
 			PointF(1270, 694), PointF(1324, 688), PointF(1398, 679), PointF(1452, 673),
@@ -222,7 +223,22 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 704.f + 627.f * advancingWave.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Advancing Wave differs from DOS baseline");
 		}
-		Require(argc <= 14, "Expected up to thirteen PNG paths (see tests/shapes/README.md)");
+		const auto& recedingWave = table.LookupName(L"Receding Wave");
+		CheckGrid(recedingWave, [waveProfile](float x, float y) {
+			return waveProfile(1.f - x, y);
+		}, "Incorrect Receding Wave profile");
+		for (const PointF& sample : { PointF(442, 650), PointF(511, 650), PointF(537, 650),
+			PointF(609, 653), PointF(1084, 694), PointF(1156, 703), PointF(1189, 706),
+			PointF(1259, 714), PointF(1313, 720), PointF(1387, 726), PointF(1441, 732),
+			PointF(1509, 738), PointF(1727, 755), PointF(1751, 755), PointF(1825, 758),
+			PointF(1890, 758), PointF(1963, 755), PointF(1986, 755), PointF(2061, 750),
+			PointF(2283, 706) })
+		{
+			const float x = (sample.X - 49.f) / 2234.f;
+			const float baseline = 704.f + 627.f * recedingWave.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.f, "Receding Wave differs from DOS baseline");
+		}
+		Require(argc <= 15, "Expected up to fourteen PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -247,9 +263,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(archDown, argv[11], 1072);
 		if (argc >= 13)
 			Render(archUp, argv[12], 1028);
-		if (argc == 14)
+		if (argc >= 14)
 			Render(advancingWave, argv[13], 1070);
-		puts("Pennants, flags, slashes, tapers, arches and Advancing Wave passed (505 points each)");
+		if (argc == 15)
+			Render(recedingWave, argv[14], 1091);
+		puts("Pennants, flags, slashes, tapers, arches and both waves passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
