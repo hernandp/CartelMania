@@ -1,14 +1,14 @@
-# Pennant, flag, slash, taper, arch, wave and Ribbon verification
+# Verification of the 16 original CartelMania shapes
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All fifteen shapes are always tested.
+Trailing filenames are optional. All sixteen shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
 It resolves all 16 original XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
@@ -87,12 +87,19 @@ rises from left to right with a shallow dip in the middle. The vertical
 span grows from 387 pixels at the center to 457 at either end. The test
 checks nine upper-edge and 27 baseline samples within three pixels.
 
+Rectangle keeps every normalized grid point in place after Scale to Fit.
+The DOS text spans x=29..2304. The test checks 17 straight-stem baseline
+samples at y=710, with the cap line at y=72. Rounded letters can overshoot.
+The raw path doubles the source height before fitting. KeepAspect would
+retain that stretch, but the application currently uses ScaleToFit.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
 Taper Left (712 by 355), Taper Right (725 by 355), Arch Down
 (1072 by 355), Arch Up (1028 by 355), Advancing Wave (1070 by 355)
-Receding Wave (1091 by 355) and Ribbon (875 by 355), matching their
+Receding Wave (1091 by 355), Ribbon (875 by 355) and Rectangle
+(1247 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
@@ -133,4 +140,6 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
 - [ ] Check Solid, outline and shadow rendering in the editor and print preview.
 - [ ] Open an existing document for each shape, save a copy and reopen it.
       Verify selection, appearance and the exact English XML name (e.g. `Shape="Right Flag"`).
-- [ ] Switch to Rectangle and compare with its prior appearance.
+- [ ] Switch from Ribbon to Rectangle. Check that repeated Hs have level
+      tops and bottoms, vertical stems and equal heights. Compare Cartelmania
+      with the DOS reference and check for clipping on both ends.

@@ -265,7 +265,21 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 592.f + 387.f * ribbon.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Ribbon differs from DOS baseline");
 		}
-		Require(argc <= 16, "Expected up to fifteen PNG paths (see tests/shapes/README.md)");
+		const auto& rectangle = table.LookupName(L"Rectangle");
+		CheckGrid(rectangle, [](float, float y) { return y; }, "Rectangle deforms fitted text");
+		// DOS stems share a baseline at y=710 and a cap line at y=72.
+		// Normalize once across the entire line, just as ScaleToFit does.
+		const float top = rectangle.topFunc(0.f);
+		const float span = 1.f + rectangle.bottomFunc(0.f) - top;
+		Require(span > 0.f, "Collapsed or inverted Rectangle");
+		for (int column : { 530, 600, 1082, 1158, 1188, 1262, 1316, 1390, 1446,
+			1520, 1761, 1835, 1904, 1976, 2004, 2078, 2303 })
+		{
+			const float x = (column - 29.f) / 2275.f;
+			const float baseline = 72.f + 638.f * (1.f + rectangle.bottomFunc(x) - top) / span;
+			Require(fabsf(baseline - 710.f) < 0.5f, "Rectangle differs from DOS baseline");
+		}
+		Require(argc <= 17, "Expected up to sixteen PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -294,9 +308,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(advancingWave, argv[13], 1070);
 		if (argc >= 15)
 			Render(recedingWave, argv[14], 1091);
-		if (argc == 16)
+		if (argc >= 16)
 			Render(ribbon, argv[15], 875);
-		puts("Pennants, flags, slashes, tapers, arches, waves and Ribbon passed (505 points each)");
+		if (argc == 17)
+			Render(rectangle, argv[16], 1247);
+		puts("All 16 original shapes passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
