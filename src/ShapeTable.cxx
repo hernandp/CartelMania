@@ -100,11 +100,13 @@ void ShapeTable::Init()
 		[taperLeftInset](float x) { return taperLeftInset(1.0f - x); },
 		[taperLeftInset](float x) { return 1.0f - taperLeftInset(1.0f - x); })));
 
-	// Fit the DOS baseline with a symmetric arch, preserving vertical spans.
-	const auto archDown = [](float x) {
-		const float u = 4.0f * x * (1.0f - x);
-		return (140.0f / 596.0f) * u * (1.25f - 0.25f * u);
+	// Shared by arches and concave edges: zero at the middle, one at either end.
+	const auto edgeCurve = [](float x) {
+		const float z = 2.0f*x - 1.0f;
+		const float u = z*z;
+		return u * (0.75f + 0.25f*u);
 	};
+	const auto archDown = [edgeCurve](float x) { return 0.235f * (1.0f - edgeCurve(x)); };
 	m_table.push_back(std::make_pair(L"Arch Down", ShapeFunc(archDown, archDown)));
 
 	const auto archUp = [archDown](float x) { return -archDown(x); };
@@ -130,12 +132,7 @@ void ShapeTable::Init()
 		[ribbonEdge](float x) { return ribbonEdge(x, -35.0f); },
 		[ribbonEdge](float x) { return ribbonEdge(x, 35.0f); })));
 
-	// The DOS concave shapes grow from 456 pixels at the center to 728 at the ends.
-	const auto concaveEdge = [](float x) {
-		const float z = 2.0f*x - 1.0f;
-		const float z2 = z*z;
-		return (272.0f / 456.0f) * z2 * (0.75f + 0.25f*z2);
-	};
+	const auto concaveEdge = [edgeCurve](float x) { return 0.6f * edgeCurve(x); };
 	m_table.push_back(std::make_pair(L"Concave Up", ShapeFunc(
 		[](float) { return 0.0f; }, concaveEdge)));
 
@@ -159,12 +156,7 @@ void ShapeTable::Init()
 			return u * (360.0f - u * (130.0f - 40.0f*u)) / 451.0f;
 		})));
 
-	// Each edge expands by 200 DOS pixels from the 321-pixel center span.
-	const auto doubleConcaveEdge = [](float x) {
-		const float z = 2.0f*x - 1.0f;
-		const float z2 = z*z;
-		return (200.0f / 321.0f) * z2 * (0.75f + 0.25f*z2);
-	};
+	const auto doubleConcaveEdge = [edgeCurve](float x) { return 0.625f * edgeCurve(x); };
 	m_table.push_back(std::make_pair(L"Double Concave", ShapeFunc(
 		[doubleConcaveEdge](float x) { return -doubleConcaveEdge(x); },
 		doubleConcaveEdge)));

@@ -173,8 +173,8 @@ int wmain(int argc, wchar_t** argv)
 		const auto& archDown = table.LookupName(L"Arch Down");
 		CheckGrid(archDown, [](float x, float y) {
 			const float z = 2.f*x - 1.f;
-			const float drop = 140.f * (1.f - 0.75f*z*z - 0.25f*z*z*z*z);
-			return (596.f*y + drop) / 736.f;
+			const float drop = 0.235f * (1.f - 0.75f*z*z - 0.25f*z*z*z*z);
+			return (y + drop) / 1.235f;
 		}, "Incorrect Arch Down profile");
 		// Baselines along the straight stems and the final a in arch-down.png.
 		for (const PointF& sample : { PointF(545, 716), PointF(568, 719), PointF(639, 728),
@@ -190,8 +190,8 @@ int wmain(int argc, wchar_t** argv)
 		const auto& archUp = table.LookupName(L"Arch Up");
 		CheckGrid(archUp, [](float x, float y) {
 			const float z = 2.f*x - 1.f;
-			const float offset = 140.f * (0.75f*z*z + 0.25f*z*z*z*z);
-			return (596.f*y + offset) / 736.f;
+			const float offset = 0.235f * (0.75f*z*z + 0.25f*z*z*z*z);
+			return (y + offset) / 1.235f;
 		}, "Incorrect Arch Up profile");
 		for (const PointF& sample : { PointF(547, 662), PointF(570, 659), PointF(641, 650),
 			PointF(1090, 621), PointF(1161, 621), PointF(1257, 621), PointF(1377, 624),
@@ -284,7 +284,7 @@ int wmain(int argc, wchar_t** argv)
 		const auto& concaveUp = table.LookupName(L"Concave Up");
 		CheckGrid(concaveUp, [](float x, float y) {
 			const float u = 4.f*x*(1.f - x);
-			return y * (1.f - (272.f / 728.f) * u * (1.25f - 0.25f*u));
+			return y * (1.f - 0.375f * u * (1.25f - 0.25f*u));
 		}, "Incorrect Concave Up profile");
 		for (const PointF& sample : { PointF(602, 562), PointF(625, 556), PointF(690, 539),
 			PointF(1100, 483), PointF(1160, 483), PointF(1188, 483), PointF(1250, 483),
@@ -302,7 +302,7 @@ int wmain(int argc, wchar_t** argv)
 		const auto& concaveDown = table.LookupName(L"Concave Down");
 		CheckGrid(concaveDown, [](float x, float y) {
 			const float u = 4.f*x*(1.f - x);
-			return y + (1.f - y) * (272.f / 728.f) * u * (1.25f - 0.25f*u);
+			return y + (1.f - y) * 0.375f * u * (1.25f - 0.25f*u);
 		}, "Incorrect Concave Down profile");
 		for (const PointF& sample : { PointF(786, 266), PointF(800, 269), PointF(828, 275),
 			PointF(847, 278), PointF(1097, 301), PointF(1120, 301), PointF(1144, 301),
@@ -355,7 +355,7 @@ int wmain(int argc, wchar_t** argv)
 		const auto& doubleConcave = table.LookupName(L"Double Concave");
 		CheckGrid(doubleConcave, [](float x, float y) {
 			const float u = 4.f*x*(1.f - x);
-			const float inset = (200.f / 721.f) * u * (1.25f - 0.25f*u);
+			const float inset = (5.f / 18.f) * u * (1.25f - 0.25f*u);
 			return inset + y * (1.f - 2.f*inset);
 		}, "Incorrect Double Concave profile");
 		for (const PointF& sample : { PointF(445, 78), PointF(845, 207), PointF(870, 213),
