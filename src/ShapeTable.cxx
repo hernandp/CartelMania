@@ -268,16 +268,10 @@ void ShapeTable::Init()
 		[bottom = overPaisley.bottomFunc](float x) { return -bottom(1.0f - x); },
 		[top = overPaisley.topFunc](float x) { return -top(1.0f - x); })));
 
-	// Fit the DOS baseline below y=395. The quadratic tail narrows to a
-	// point on the left and the square root rounds off the right end.
-	const auto teardropRadius = [](float x) {
-		const float z = 2.0f*x - 1.0f;
-		const float scale = 1068 + z*(149 + z*(267 + z*(-277 + z*(-217 + 738*z))));
-		return x*x * sqrtf(x < 1.0f ? 1.0f - x : 0.0f) * scale;
-	};
+	// After normalization the DOS reflected edge has the opposite displacement.
+	const auto teardrop = MakeBezierEdge({ 18425, 129, 18425, 255, 0, 18425 }, true);
 	m_table.push_back(std::make_pair(L"Teardrop", ShapeFunc(
-		[teardropRadius](float x) { return (371.0f - 1.035f*teardropRadius(x)) / 730.0f; },
-		[teardropRadius](float x) { return (teardropRadius(x) - 359.0f) / 730.0f; })));
+		teardrop, [teardrop](float x) { return -teardrop(x); })));
 
 	m_table.push_back(std::make_pair(L"Kinky Ribbon", MakeBezierEnvelope(
 		{ 6144, 176, 0, 80, 12288, 0 },

@@ -51,13 +51,24 @@ static void CheckBezierEnvelope(const ShapeFunc& shape, unsigned int expectedHas
 		hash = (hash ^ static_cast<unsigned int>(bottom * 16384)) * 16777619u;
 	}
 	Require(hash == expectedHash, error);
-	CheckGrid(shape, [&shape](float x, float y) {
+	const auto interpolate = [&shape](float x, float y) {
 		const float position = x * 256;
 		const float left = floorf(position) / 256;
 		const float right = ceilf(position) / 256;
 		const float a = shape.topFunc(left)*(1-y) + (1 + shape.bottomFunc(left))*y;
 		const float b = shape.topFunc(right)*(1-y) + (1 + shape.bottomFunc(right))*y;
 		return a + (b-a)*(position - floorf(position));
+	};
+
+	// The 1% grid can miss an extremum of the 257-point table.
+	float top = 1.f, bottom = 0.f;
+	for (int i = 0; i <= 100; ++i)
+	{
+		top = (std::min)(top, interpolate(i / 100.f, 0.f));
+		bottom = (std::max)(bottom, interpolate(i / 100.f, 1.f));
+	}
+	CheckGrid(shape, [&](float x, float y) {
+		return (interpolate(x, y) - top) / (bottom - top);
 	}, error);
 }
 
@@ -524,22 +535,15 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 26 && table.NameAt(25) == L"Teardrop",
 			"Teardrop missing from shape selector");
 		const auto& teardrop = table.LookupName(L"Teardrop");
-		CheckGrid(teardrop, [](float x, float y) {
-			const double z = 2.0*x - 1.0;
-			const double z2 = z*z;
-			const double radius = x*x*sqrt(1.0 - x) * (1068 + 267*z2 - 217*z2*z2
-				+ z*(149 - 277*z2 + 738*z2*z2));
-			// Maximum lower radius on the 1% grid, before fitting.
-			return float((1.035 + (2.035*y - 1.035)*radius/358.309368) / 2.035);
-		}, "Incorrect Teardrop profile");
+		CheckBezierEnvelope(teardrop, 0x9256c0d5u, "Incorrect Teardrop profile");
 		for (const PointF& sample : {
 			PointF(346, 395), PointF(380, 392), PointF(425, 392), PointF(460, 386),
 			PointF(495, 386), PointF(520, 386), PointF(837, 313), PointF(864, 304),
 			PointF(890, 295), PointF(1099, 219), PointF(1125, 210), PointF(1156, 201),
 			PointF(1762, 25), PointF(1790, 28), PointF(1815, 34) })
 		{
-			const float x = (sample.X - 346.f)/1631.f;
-			const float top = 24.f + 730.f*teardrop.topFunc(x);
+			const float x = (sample.X - 346.f)/1632.f;
+			const float top = 27.f + 730.f*teardrop.topFunc(x);
 			Require(fabsf(top - sample.Y) <= 6.f, "Teardrop differs from DOS top edge");
 		}
 		for (const PointF& sample : {
@@ -556,8 +560,8 @@ int wmain(int argc, wchar_t** argv)
 			PointF(1880, 716), PointF(1920, 661), PointF(1940, 628), PointF(1960, 564),
 			PointF(1970, 514) })
 		{
-			const float x = (sample.X - 346.f)/1631.f;
-			const float baseline = 754.f + 730.f*teardrop.bottomFunc(x);
+			const float x = (sample.X - 346.f)/1632.f;
+			const float baseline = 757.f + 730.f*teardrop.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 9.f, "Teardrop differs from DOS baseline");
 		}
 		Require(table.GetCount() >= 27 && table.NameAt(26) == L"Kinky Ribbon",

@@ -143,12 +143,12 @@ edge heights sum to approximately 788 DOS pixels. The test checks the
 rotation across the grid and compares 14 upper and 42 lower samples
 within seven pixels. The curved C obscures the exact left endpoint.
 
-Teardrop spans x=346..1977. Both ends meet at y=395 in the fitted
-outline. The baseline distance grows quadratically at the left and
-falls off with a square root at the right. Cap samples suggest an
-upper distance 3.5% larger than the lower one. The test checks 15
-upper samples within six DOS pixels and 45 lower samples within nine.
-The final lowercase a obscures the exact right endpoint.
+Teardrop uses the upper cubic from DOS record 24 and reflects its
+normalized displacement for the lower edge. The 257-pair checksum
+includes the small span of 6/16384 at both tips. The screenshot spans
+x=346..1977 inclusive (1632 pixels). With fitted bounds y=27..757,
+the test checks 15 upper samples within six pixels and 45 lower
+samples within nine. The final lowercase a obscures the exact endpoint.
 
 Kinky Ribbon uses DOS record 22. Its horizontal controls are reversed
 relative to Ribbon. Both shapes use the same 257-pair checksum and
