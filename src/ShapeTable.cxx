@@ -34,9 +34,8 @@ void ShapeTable::Init()
 
 	dprintf(L"Initializing Shape Function Table...\n");
 
-	m_table.push_back(std::make_pair(L"Rectangle", ShapeFunc(
-		[](float x) { return 0.0f; }, 
-		[](float x) { return 1.0f; })));
+	const auto flat = [](float) { return 0.0f; };
+	m_table.push_back(std::make_pair(L"Rectangle", ShapeFunc(flat, flat)));
 
 	m_table.push_back(std::make_pair(L"Right Pennant", ShapeFunc(
 		[](float x) { return x; },

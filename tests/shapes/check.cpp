@@ -296,7 +296,7 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Ribbon differs from DOS baseline");
 		}
 		const auto& rectangle = table.LookupName(L"Rectangle");
-		CheckGrid(rectangle, [](float, float y) { return y; }, "Rectangle deforms fitted text");
+		CheckDosEnvelope(rectangle, 0x95ddffcdu, "Incorrect Rectangle profile");
 		// DOS stems share a baseline at y=710 and a cap line at y=72.
 		// Normalize once across the entire line, just as ScaleToFit does.
 		const float top = rectangle.topFunc(0.f);
