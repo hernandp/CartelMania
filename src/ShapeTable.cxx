@@ -142,4 +142,12 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Concave Down", ShapeFunc(
 		[concaveEdge](float x) { return -concaveEdge(x); },
 		[](float) { return 0.0f; })));
+
+	// Raise the cap line by 260 pixels at the center of a 461-pixel end height.
+	m_table.push_back(std::make_pair(L"Convex Up", ShapeFunc(
+		[](float x) {
+			const float u = 4.0f*x*(1.0f - x);
+			return -u * (296.0f - 36.0f*u) / 461.0f;
+		},
+		[](float) { return 0.0f; })));
 }

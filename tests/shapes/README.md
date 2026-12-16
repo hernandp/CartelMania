@@ -4,13 +4,13 @@ From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png obj\shapes\concave-up.png obj\shapes\concave-down.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png obj\shapes\concave-up.png obj\shapes\concave-down.png obj\shapes\convex-up.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All eighteen shapes are always tested.
+Trailing filenames are optional. All nineteen shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
-It resolves all 16 original XML identifiers plus both concave shapes and checks five heights at
+It resolves all 19 XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
 vertical coordinate is `x/2 + y*(1-x)` for Right Pennant and
 `(1-x)/2 + y*x` for Left Pennant. The center stays at half height
@@ -103,19 +103,30 @@ The DOS text spans x=205..2132. The central stem starts at y=301..304,
 so the test uses y=301.5 as the approximate center cap line and checks
 13 samples across the t, l and i within three pixels.
 
+Convex Up keeps the baseline level near y=753. The DOS text spans
+x=30..2305. A symmetric curve fitted to the t, l and i rises from
+an estimated y=292 at the ends to y=32 in the middle. The test checks
+15 upper-edge samples within three pixels.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
 Taper Left (712 by 355), Taper Right (725 by 355), Arch Down
 (1072 by 355), Arch Up (1028 by 355), Advancing Wave (1070 by 355)
 Receding Wave (1091 by 355), Ribbon (875 by 355), Rectangle
-(1247 by 355), Concave Up (939 by 355) and Concave Down (1015 by 355), matching their
+(1247 by 355), Concave Up (939 by 355), Concave Down (1015 by 355)
+and Convex Up (1104 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
 Ignore glyph design, page guides and rasterization. Keep images untracked.
 
 ## Manual editor checklist
+
+- [ ] Open `convex-up.cmania`. Confirm Convex Up appears after Concave Down.
+      With HHHHH, check for a level baseline and equal end heights about
+      64% of the center height. Save a copy and reopen it. Check for
+      `Shape="Convex Up"` on TopLine and `Shape="Rectangle"` on BottomLine.
 
 - [ ] Open `concave-down.cmania`. Confirm Concave Down appears after Concave Up.
       With HHHHH, check that the baseline stays level, both ends match and
