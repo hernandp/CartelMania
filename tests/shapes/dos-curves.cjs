@@ -16,8 +16,11 @@ for (let i = 1; i < 360; ++i) {
     assert.equal(word(weights(i)), Math.round(65536*(1-t)**3));
     assert.equal(word(weights(i)+2), Math.round(65536*3*t*(1-t)**2));
 }
-const shapes = { Ribbon: 21, 'Kinky Ribbon': 22, Teardrop: 24,
-    'Over Paisley': 25, 'Under Paisley': 26 };
+const names = ['Rectangle', 'Right Pennant', 'Left Pennant', 'Right Flag', 'Left Flag',
+    'Slash Up', 'Slash Down', 'Taper Up', 'Taper Down', 'Taper Left', 'Taper Right',
+    'Concave Up', 'Arch Up', 'Convex Up', 'Concave Down', 'Arch Down', 'Convex Down',
+    'Double Convex', 'Double Concave', 'Receding Wave', 'Advancing Wave', 'Ribbon',
+    'Kinky Ribbon', 'Eye', 'Teardrop', 'Over Paisley', 'Under Paisley'];
 
 function edge([y0, x1, y1, x2, y2, y3]) {
     // The DOS table stores only the first two Bernstein weights.
@@ -41,34 +44,43 @@ function edge([y0, x1, y1, x2, y2, y3]) {
 }
 
 const result = {};
-for (const [name, id] of Object.entries(shapes)) {
+for (const [id, name] of names.entries()) {
     const offset = 125386 + (id-21)*26;
-    const record = Array.from({length: 13}, (_, i) => word(offset + 2*i));
+    // Rectangle bypasses the DOS record lookup.
+    const record = id ? Array.from({length: 13}, (_, i) => word(offset + 2*i)) : Array(13).fill(0);
     const flags = record[12];
-    assert.ok(flags === 12 || flags === 13);
-    const upper = edge(record.slice(0,6));
-    const lower = flags & 1 ? upper.map(y => 65535-y) : edge(record.slice(6,12));
+    const line = (a,b) => Array.from({length: 257}, (_, i) => a + (b-a)*i/256);
+    const upper = flags & 4 ? edge(record.slice(0,6)) : line(record[0], record[5]);
+    const lower = flags & 2 ? upper : flags & 1 ? upper.map(y => 65535-y) :
+        flags & 8 ? edge(record.slice(6,12)) : line(record[6], record[11]);
     const min = Math.min(...upper), max = Math.max(...lower);
     const samples = upper.map((y,i) => [y-min, unit+lower[i]-max]);
     const spans = samples.map(([top,bottom]) => bottom-top);
-    assert.ok(spans.every(h => h > 0 && h <= unit));
-    result[name] = {id, record, minSpan: Math.min(...spans), maxSpan: Math.max(...spans),
+    assert.ok(spans.every(h => h >= 0 && h <= unit));
+    const checksum = samples.flat().reduce((h,v) => Math.imul(h^v, 16777619) >>> 0, 2166136261);
+    result[name] = {id, record, checksum, minSpan: Math.min(...spans), maxSpan: Math.max(...spans),
         meanSpan: Math.floor(spans.reduce((a,b) => a+b, 0)/257), samples};
 }
 // Use the measured x ranges and edge samples from the C++ regression tests.
 // Fit only vertical translation and scale, shared between the two edges.
 function compare(name, samples, source) {
-    const block = source.split('= table.LookupName(L"' + name + '")')[1];
-    const sections = block.split('for (const PointF& sample :').slice(1,3);
-    const pairs = sections.flatMap((section, side) => {
-        const [, left, width] = section.match(/\(sample\.X - (\d+)\.f\)\s*\/\s*(\d+)\.f/);
-        return Array.from(section.matchAll(/PointF\((\d+), (\d+)\)/g), ([, x, y]) => {
+    const block = source.split('= table.LookupName(L"' + name + '")')[1].split(/const auto& \w+ = table/)[0];
+    const sections = block.split(/for \(const (?:PointF|auto)& sample :/).slice(1);
+    const pairs = sections.flatMap(section => {
+        const [, left, width] = section.match(/\(sample\.[Xx] - (\d+)\.f\)\s*\/\s*(\d+)\.f/);
+        function pair(x, y, side) {
             const pos = (x-left)*256/width;
             assert.ok(pos >= 0 && pos <= 256);
             const i = Math.min(255, Math.floor(pos));
             const a = samples[i][side], b = samples[i+1][side];
             return [(a + (pos-i)*(b-a))/unit, Number(y)];
-        });
+        }
+        if (block.includes('EdgeSample')) {
+            return [...block.matchAll(/\{(\d+), (\d+), (\d+)\}/g)]
+                .flatMap(([, x, top, bottom]) => [pair(x, top, 0), pair(x, bottom, 1)]);
+        }
+        const side = section.includes('.bottomFunc(') ? 1 : 0;
+        return Array.from(section.matchAll(/PointF\((\d+), (\d+)\)/g), ([, x, y]) => pair(x, y, side));
     });
     const mean = fn => pairs.reduce((sum, p) => sum + fn(...p), 0)/pairs.length;
     const mx = mean(x => x), my = mean((x,y) => y);
@@ -81,7 +93,8 @@ function compare(name, samples, source) {
 
 if (process.argv[3] === '--compare') {
     const source = fs.readFileSync(require('node:path').join(__dirname, 'check.cpp'), 'utf8');
-    console.table(Object.entries(result).map(([name, data]) => compare(name, data.samples, source)));
+    console.table(Object.entries(result).filter(([,data]) => data.id >= 7)
+        .map(([name, data]) => compare(name, data.samples, source)));
 } else {
     console.log(JSON.stringify(result));
 }

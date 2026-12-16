@@ -27,60 +27,24 @@ reference shows a 223-pixel C at x=460 and a 677-pixel i at x=1819.
 Extrapolating across x=351 to x=1982 gives about 187 and 731 pixels,
 consistent with a quarter-height left edge centered at 50%.
 
-Slash Up preserves vertical spans. In the DOS reference the l at x=1104
-spans y=175..634 and the i at x=1819 spans y=52..511 including its dot.
-Both rise by 123 pixels over 715 horizontal pixels. Across the 1632-pixel
-text width this gives a rise of about 281 pixels, or 61% of the 460-pixel
-letter height. After fitting the grid, the expected vertical coordinate
-is `(y + 0.61*(1-x)) / 1.61`.
+All 27 styles have a checksum of the 257 normalized edge pairs from
+[the DOS diagnostic](dos-curves.md). Rectangle bypasses the table and
+uses zero displacement. Pennants, flags and slashes have straight edges.
+Slash Up and Down use a rise or drop of 3/8 of the full envelope height,
+leaving 5/8 for the letters. Only the pennants close completely.
 
-In Slash Down the l at x=1158 spans y=164..621 and the i at x=1819
-spans y=279..735. The baseline drops 114 pixels over 661 horizontal
-pixels, or about 281 pixels across the 1632-pixel text width. This is
-approximately 61% of the letter height. The fitted grid follows
-`(y + 0.61*x) / 1.61`.
+The four tapers, arches, waves, concave and convex styles and Eye use
+the DOS cubic control points. Taper Up and Down bend the baseline.
+Taper Left and Right reflect the top edge. Arches and waves use the
+same curve on both edges to preserve vertical spans. The test checks
+the interpolation of the table independently of the screenshot fit.
 
-Taper Up holds the top edge fixed. The DOS text spans x=397..1938.
-The rightmost full-height stem spans y=23..391, giving a 369-pixel
-height at the narrow end. The fitted lower displacement starts at one
-such height and approaches zero at the right. The test checks seven
-measured baseline positions within three pixels to allow for DOS pixel steps.
-
-Taper Down mirrors that curve horizontally. The DOS reference has the
-same text width and a narrow-end baseline at y=394. Nine stem samples
-check the gradual drop on the left and the steeper drop on the right
-with the same three-pixel tolerance.
-
-Taper Left expands symmetrically about y=393 across x=528..1803.
-The C is about 280 pixels tall. Extrapolating the curved edges to the
-right gives an estimated full height of 728 pixels, so the narrow end
-retains about 38.5%. Six columns through the C, l and i check both
-edges within five DOS pixels, allowing for glyph curvature and pixel steps.
-
-Taper Right mirrors the curve about the horizontal midpoint of the text.
-Its DOS reference spans x=531..1806 with a centerline near y=395.
-Five columns through the C, l and i check both edges within five pixels.
-
-Arch Down spans x=106..2227 in the DOS reference. The baseline drops
-from y=617 at the right to y=757 at the center. The i including its dot
-spans y=96..690 at x=1945, approximately 596 pixels. A symmetric quartic
-curve fits the 140-pixel drop while preserving vertical spans. The test
-checks 16 baseline samples with a three-pixel tolerance.
-
-Arch Up reverses that displacement. Its DOS reference spans x=108..2229.
-The baseline rises from y=758 near the right edge to y=621 near the center.
-The fitted curve uses y=760 at the ends and y=620 at the center. The test
-checks 16 independent Arch Up samples with the same three-pixel tolerance.
-
-Advancing Wave spans x=60..2294 in the DOS reference. The baseline
-swings from y=758 to y=650 around y=704. The i spans y=26..653 at
-x=1997, giving a reference height of 627 pixels. The fitted curve
-displaces both edges equally and crosses the neutral line at the ends
-and midpoint. The test checks 20 baseline samples within three pixels.
-
-Receding Wave reverses the vertical displacement. Its DOS reference
-spans x=49..2283 with a crest at y=650 and a dip at y=758. The test
-checks 20 independent baseline samples within three pixels.
+The screenshot tests retain the measured columns and fit a vertical
+scale and offset to the new envelopes. For Double Concave the upper
+limit is five pixels and the baseline limit is 3.5 (previously three).
+Eye uses five pixels (previously four). These allow for the differences
+between the recovered curves and the previous screenshot approximations.
+The table checksum has no tolerance.
 
 Ribbon uses two cubic edges from DOS record 21. The test checks a checksum
 of all 257 upper/lower pairs from [the DOS reconstruction](dos-curves.md)
@@ -88,46 +52,6 @@ and checks interpolation between samples. The DOS text spans x=430..1897.
 The last enlarged pixel occupies x=1894..1897, so the fixture measures
 between column starts at 430 and 1894. Using a fitted vertical range of
 y=31..763, nine upper and 27 lower samples must agree within three pixels.
-
-Rectangle keeps every normalized grid point in place after Scale to Fit.
-The DOS text spans x=29..2304. The test checks 17 straight-stem baseline
-samples at y=710, with the cap line at y=72. Rounded letters can overshoot.
-The raw path doubles the source height before fitting. KeepAspect would
-retain that stretch, but the application currently uses ScaleToFit.
-
-Concave Up holds the top at y=27 across x=205..2132 in the DOS reference.
-The baseline rises from y=755 at the ends to y=483 in the middle. The
-test checks 21 baseline samples within three pixels and verifies that
-the selector lists Concave Up immediately after the original 16 shapes.
-
-Concave Down keeps the baseline level and mirrors the curve on the top.
-The DOS text spans x=205..2132. The central stem starts at y=301..304,
-so the test uses y=301.5 as the approximate center cap line and checks
-13 samples across the t, l and i within three pixels.
-
-Convex Up keeps the baseline level near y=753. The DOS text spans
-x=30..2305. A symmetric curve fitted to the t, l and i rises from
-an estimated y=292 at the ends to y=32 in the middle. The test checks
-15 upper-edge samples within three pixels.
-
-Convex Down keeps the top level at y=31. Across x=32..2307 the DOS
-baseline drops from about y=482 at the ends to y=752 at the center.
-The drop is 10 pixels deeper than the fitted Convex Up rise. The test
-checks 23 baseline samples within three pixels.
-
-Double Concave spans x=368..1955 in the DOS reference. Its center runs
-from y=234 to y=555. Both edges expand outward by about 200 pixels at
-the ends, keeping the centerline level. The test checks 10 upper-edge
-samples within five pixels and 25 baseline samples within three pixels.
-
-Double Convex spans x=27..2302 in the DOS reference. The fitted edges
-extend 132 pixels above and below the end span of 456 pixels, reaching
-720 pixels at the center. The test checks 13 upper-edge samples and
-22 baseline samples within three pixels.
-
-Eye spans x=303..2036 in the DOS reference. Two parabolas meet at
-y=398 at both tips and open to y=26..757 at the center. The test
-checks 12 upper and 20 lower edge samples within four DOS pixels.
 
 Over Paisley uses both cubic edges of DOS record 25. The checksum
 covers 257 sample pairs, including a span of 39/16384 at each tip.

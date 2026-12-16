@@ -76,6 +76,9 @@ struct BezierEdge
 };
 
 ShapeFn_T MakeBezierEdge(const BezierEdge& edge, bool upper);
+ShapeFunc MakeLinearEnvelope(float left, float right, bool reflected);
+ShapeFunc MakeReflectedEnvelope(const BezierEdge& edge);
+ShapeFunc MakeParallelEnvelope(const BezierEdge& edge);
 ShapeFunc MakeBezierEnvelope(const BezierEdge& top, const BezierEdge& bottom);
 
 // ---------------------------------------------------------------------------

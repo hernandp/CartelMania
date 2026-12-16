@@ -25,9 +25,12 @@ the original file as well. These offsets apply only to the checked build.
 * At 0x833C the program reads two six-word edges and a flag word.
   Each edge is (y0, x1, y1, x2, y2, y3). Divide y by 16384 and x by
   **256**, including when the stored value is 255. The outer x values
-  are implicitly 0 and 1. Flag 0x0C selects two cubic edges. For 0x0D,
-  bit 0 takes precedence and the lower edge is the one's complement
-  of the upper samples. This distinction matters for Teardrop.
+  are implicitly 0 and 1. Bits 0x04 and 0x08 select cubic upper
+  and lower edges respectively. Otherwise the edge is linear between
+  its endpoints. Bit 0x02 copies the upper edge to the lower one.
+  Bit 0x01 uses its one's complement instead. Either override takes
+  precedence over the lower control points. Normalization turns the
+  complement into a negated displacement.
 * At 0xDAFC the evaluator generates 361 points per cubic, including the
   endpoints. At file byte 118098 (image 0x1FAC0), all 359 interior
   weight pairs equal the rounded values of 65536 times (1-t)^3 and
@@ -59,10 +62,10 @@ tips or mirroring one table changes the DOS result.
 
 ## Screenshot comparison
 
-The diagnostic reads the two PointF sample lists per shape from check.cpp.
+The diagnostic reads the measured samples for all 20 cubic styles from check.cpp.
 It uses the existing horizontal bounds, interpolates the reconstructed
 samples and fits one vertical scale and translation per screenshot by
-least squares. Errors below are absolute distances in screenshot pixels.
+least squares. The five initial styles are shown below in screenshot pixels.
 
 | Shape | Points | Mean | Maximum |
 |---|---:|---:|---:|
@@ -81,8 +84,4 @@ test uses fixed bounds of y=31..763 to keep every error within three
 pixels. Its separate table checksum is independent of screenshot bounds.
 
 This checks the reconstructed envelope against visible text. It does
-not reproduce DOS font outlines, layout or rasterization. Several maxima
-exceed the existing screenshot tolerances. Before changing the renderer,
-compare the recovered tables with the DOS program's in-memory output and
-check the horizontal bounds near the steep ends. Keep the screenshot
-tests independent of those table checks.
+not reproduce DOS font outlines, layout or rasterization. The C++ tests use fixed screenshot bounds and check the exact DOS table checksums separately.

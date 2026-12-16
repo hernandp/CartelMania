@@ -198,6 +198,34 @@ ShapeFn_T MakeBezierEdge(const BezierEdge& edge, bool upper)
 
 // ---------------------------------------------------------------------------
 
+ShapeFunc MakeLinearEnvelope(float left, float right, bool reflected)
+{
+	const auto top = [left, right](float x) { return Lerp(left, right, x); };
+	if (reflected)
+		return ShapeFunc(top, [top](float x) { return -top(x); });
+
+	const float height = (max)(left, right);
+	return ShapeFunc(top, [top, height](float x) { return top(x) - height; });
+}
+
+// ---------------------------------------------------------------------------
+
+ShapeFunc MakeReflectedEnvelope(const BezierEdge& edge)
+{
+	const auto top = MakeBezierEdge(edge, true);
+	return ShapeFunc(top, [top](float x) { return -top(x); });
+}
+
+// ---------------------------------------------------------------------------
+
+ShapeFunc MakeParallelEnvelope(const BezierEdge& edge)
+{
+	// Normalizing the same curve at opposite extrema keeps the span constant.
+	return MakeBezierEnvelope(edge, edge);
+}
+
+// ---------------------------------------------------------------------------
+
 ShapeFunc MakeBezierEnvelope(const BezierEdge& top, const BezierEdge& bottom)
 {
 	return ShapeFunc(MakeBezierEdge(top, true), MakeBezierEdge(bottom, false));

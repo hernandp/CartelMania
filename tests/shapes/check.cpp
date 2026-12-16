@@ -37,7 +37,7 @@ static void CheckGrid(const ShapeFunc& shape, const std::function<float(float, f
 	}
 }
 
-static void CheckBezierEnvelope(const ShapeFunc& shape, unsigned int expectedHash, const char* error)
+static void CheckDosEnvelope(const ShapeFunc& shape, unsigned int expectedHash, const char* error)
 {
 	// FNV-1a over the 257 pairs of 14-bit unit coordinates from dos-curves.cjs.
 	unsigned int hash = 2166136261u;
@@ -46,7 +46,7 @@ static void CheckBezierEnvelope(const ShapeFunc& shape, unsigned int expectedHas
 		const float x = i / 256.f;
 		const float top = shape.topFunc(x);
 		const float bottom = 1.f + shape.bottomFunc(x);
-		Require(0.f <= top && top < bottom && bottom <= 1.f, error);
+		Require(0.f <= top && top <= bottom && bottom <= 1.f, error);
 		hash = (hash ^ static_cast<unsigned int>(top * 16384)) * 16777619u;
 		hash = (hash ^ static_cast<unsigned int>(bottom * 16384)) * 16777619u;
 	}
@@ -274,7 +274,7 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Receding Wave differs from DOS baseline");
 		}
 		const auto& ribbon = table.LookupName(L"Ribbon");
-		CheckBezierEnvelope(ribbon, 0x3dbb0910u, "Incorrect Ribbon profile");
+		CheckDosEnvelope(ribbon, 0x3dbb0910u, "Incorrect Ribbon profile");
 		for (const PointF& sample : { PointF(874, 197), PointF(900, 194), PointF(918, 194), PointF(1109, 203),
 			PointF(1130, 203), PointF(1158, 203), PointF(1700, 144), PointF(1722, 135),
 			PointF(1750, 123) })
@@ -463,7 +463,7 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 24 && table.NameAt(23) == L"Over Paisley",
 			"Over Paisley missing from shape selector");
 		const auto& overPaisley = table.LookupName(L"Over Paisley");
-		CheckBezierEnvelope(overPaisley, 0xc2b3dbd1u, "Incorrect Over Paisley profile");
+		CheckDosEnvelope(overPaisley, 0xc2b3dbd1u, "Incorrect Over Paisley profile");
 		for (const PointF& sample : {
 			PointF(353, 767), PointF(380, 706), PointF(400, 665), PointF(425, 626),
 			PointF(450, 582), PointF(475, 544), PointF(842, 201), PointF(870, 184),
@@ -491,7 +491,7 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 25 && table.NameAt(24) == L"Under Paisley",
 			"Under Paisley missing from shape selector");
 		const auto& underPaisley = table.LookupName(L"Under Paisley");
-		CheckBezierEnvelope(underPaisley, 0x337226d7u, "Incorrect Under Paisley profile");
+		CheckDosEnvelope(underPaisley, 0x337226d7u, "Incorrect Under Paisley profile");
 		for (const PointF& sample : {
 			PointF(420, 283), PointF(440, 275), PointF(450, 275), PointF(465, 278),
 			PointF(837, 357), PointF(864, 363), PointF(890, 368), PointF(1099, 412),
@@ -522,7 +522,7 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 26 && table.NameAt(25) == L"Teardrop",
 			"Teardrop missing from shape selector");
 		const auto& teardrop = table.LookupName(L"Teardrop");
-		CheckBezierEnvelope(teardrop, 0x9256c0d5u, "Incorrect Teardrop profile");
+		CheckDosEnvelope(teardrop, 0x9256c0d5u, "Incorrect Teardrop profile");
 		for (const PointF& sample : {
 			PointF(346, 395), PointF(380, 392), PointF(425, 392), PointF(460, 386),
 			PointF(495, 386), PointF(520, 386), PointF(837, 313), PointF(864, 304),
@@ -554,7 +554,7 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 27 && table.NameAt(26) == L"Kinky Ribbon",
 			"Kinky Ribbon missing from shape selector");
 		const auto& kinkyRibbon = table.LookupName(L"Kinky Ribbon");
-		CheckBezierEnvelope(kinkyRibbon, 0x10fb5a78u, "Incorrect Kinky Ribbon profile");
+		CheckDosEnvelope(kinkyRibbon, 0x10fb5a78u, "Incorrect Kinky Ribbon profile");
 		for (const PointF& sample : {
 			PointF(32, 71), PointF(40, 69), PointF(45, 68), PointF(188, 53),
 			PointF(198, 53), PointF(208, 53), PointF(286, 61), PointF(296, 62),

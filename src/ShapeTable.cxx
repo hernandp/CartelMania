@@ -24,14 +24,6 @@
 
 using namespace std;
 
-// Base function catalog
-//
-// (sin(2*PI*x)+1) / 2        Wave
-// sin(PI*x)			      Arch
-// (x)                        Linear
-// (1-x)					  Inverted Linear
-// 
-
 void ShapeTable::Init()
 {
 	//
@@ -183,10 +175,8 @@ void ShapeTable::Init()
 		{ 9767, 0, 0, 173, 21741, 1576 },
 		{ 9767, 0, 21741, 192, 21741, 1576 })));
 
-	// After normalization the DOS reflected edge has the opposite displacement.
-	const auto teardrop = MakeBezierEdge({ 18425, 129, 18425, 255, 0, 18425 }, true);
-	m_table.push_back(std::make_pair(L"Teardrop", ShapeFunc(
-		teardrop, [teardrop](float x) { return -teardrop(x); })));
+	m_table.push_back(std::make_pair(L"Teardrop", MakeReflectedEnvelope(
+		{ 18425, 129, 18425, 255, 0, 18425 })));
 
 	m_table.push_back(std::make_pair(L"Kinky Ribbon", MakeBezierEnvelope(
 		{ 6144, 176, 0, 80, 12288, 0 },
