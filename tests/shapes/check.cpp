@@ -9,7 +9,9 @@ static void Require(bool ok, const char* message)
 		throw std::runtime_error(message);
 }
 
-static void CheckRightPennant(const ShapeFunc& shape)
+enum class Tip { Left, Right };
+
+static void CheckPennant(const ShapeFunc& shape, Tip tip)
 {
 	// Offset, non-square source bounds expose normalization mistakes.
 	std::vector<PointF> grid;
@@ -32,7 +34,10 @@ static void CheckRightPennant(const ShapeFunc& shape)
 		// ShapePath returns local coordinates. ScaleToFit normalizes the output height.
 		Require(fabsf(p.X / 200.f - x) < 1e-5f, "Horizontal displacement");
 		const float actual = (p.Y - bounds.Y) / bounds.Height;
-		Require(fabsf(actual - (x/2 + y*(1-x))) < 1e-5f, "Incorrect Right Pennant taper");
+		const float height = tip == Tip::Left ? x : 1-x;
+		const float expected = 0.5f + (y - 0.5f) * height;
+		Require(fabsf(actual - expected) < 1e-5f,
+			tip == Tip::Left ? "Incorrect Left Pennant taper" : "Incorrect Right Pennant taper");
 	}
 }
 
@@ -85,11 +90,16 @@ int wmain(int argc, wchar_t** argv)
 			L"Taper Down", L"Taper Left", L"Taper Right", L"Arch Down", L"Arch Up",
 			L"Advancing Wave", L"Receding Wave", L"Ribbon" })
 			table.LookupName(name);
-		const auto& shape = table.LookupName(L"Right Pennant");
-		CheckRightPennant(shape);
-		if (argc == 2)
-			Render(shape, argv[1]);
-		puts("Right Pennant passed (505 points)");
+		const auto& right = table.LookupName(L"Right Pennant");
+		const auto& left = table.LookupName(L"Left Pennant");
+		CheckPennant(right, Tip::Right);
+		CheckPennant(left, Tip::Left);
+		Require(argc <= 3, "Usage: check.exe [right.png [left.png]]");
+		if (argc >= 2)
+			Render(right, argv[1]);
+		if (argc == 3)
+			Render(left, argv[2]);
+		puts("Right Pennant and Left Pennant passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
