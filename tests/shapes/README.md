@@ -1,14 +1,14 @@
-# Pennant, flag, slash and taper verification
+# Pennant, flag, slash, taper and Arch Down verification
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All ten shapes are always tested.
+Trailing filenames are optional. All eleven shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
 It resolves all 16 original XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
@@ -61,10 +61,17 @@ Taper Right mirrors the curve about the horizontal midpoint of the text.
 Its DOS reference spans x=531..1806 with a centerline near y=395.
 Five columns through the C, l and i check both edges within five pixels.
 
+Arch Down spans x=106..2227 in the DOS reference. The baseline drops
+from y=617 at the right to y=757 at the center. The i including its dot
+spans y=96..690 at x=1945, approximately 596 pixels. A symmetric quartic
+curve fits the 140-pixel drop while preserving vertical spans. The test
+checks 16 baseline samples with a three-pixel tolerance.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
-Taper Left (712 by 355) and Taper Right (725 by 355), matching their
+Taper Left (712 by 355), Taper Right (725 by 355) and Arch Down
+(1072 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
@@ -89,6 +96,9 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
 - [ ] Compare Slash Up and Slash Down with their DOS references using Cartelmania.
       Check HHHHH for equal heights, vertical stems and parallel edges that
       rise for Slash Up and descend for Slash Down.
+- [ ] Compare Arch Down with the DOS reference using Cartelmania. With HHHHH,
+      check that both ends align, the center drops about 23.5% of a letter
+      height and vertical strokes retain their height.
 - [ ] Check Solid, outline and shadow rendering in the editor and print preview.
 - [ ] Open an existing document for each shape, save a copy and reopen it.
       Verify selection, appearance and the exact English XML name (e.g. `Shape="Right Flag"`).

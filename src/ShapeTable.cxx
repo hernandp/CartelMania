@@ -100,9 +100,12 @@ void ShapeTable::Init()
 		[taperLeftInset](float x) { return taperLeftInset(1.0f - x); },
 		[taperLeftInset](float x) { return 1.0f - taperLeftInset(1.0f - x); })));
 
-	m_table.push_back(std::make_pair(L"Arch Down", ShapeFunc(
-		[](float x) { return sinf(PI * x); },
-		[](float x) { return sinf(PI * x); })));
+	// Fit the DOS baseline with a symmetric arch, preserving vertical spans.
+	const auto archDown = [](float x) {
+		const float u = 4.0f * x * (1.0f - x);
+		return (140.0f / 596.0f) * u * (1.25f - 0.25f * u);
+	};
+	m_table.push_back(std::make_pair(L"Arch Down", ShapeFunc(archDown, archDown)));
 
 	m_table.push_back(std::make_pair(L"Arch Up", ShapeFunc(
 		[](float x) { return -sinf(PI * x); },

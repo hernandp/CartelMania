@@ -170,7 +170,24 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(top - sample.top) <= 5.f && fabsf(bottom - sample.bottom) <= 5.f,
 				"Taper Right differs from DOS edges");
 		}
-		Require(argc <= 11, "Expected up to ten PNG paths (see tests/shapes/README.md)");
+		const auto& archDown = table.LookupName(L"Arch Down");
+		CheckGrid(archDown, [](float x, float y) {
+			const float z = 2.f*x - 1.f;
+			const float drop = 140.f * (1.f - 0.75f*z*z - 0.25f*z*z*z*z);
+			return (596.f*y + drop) / 736.f;
+		}, "Incorrect Arch Down profile");
+		// Baselines along the straight stems and the final a in arch-down.png.
+		for (const PointF& sample : { PointF(545, 716), PointF(568, 719), PointF(639, 728),
+			PointF(1088, 757), PointF(1159, 757), PointF(1255, 757), PointF(1375, 751),
+			PointF(1496, 746), PointF(1698, 728), PointF(1720, 725), PointF(1792, 716),
+			PointF(1856, 707), PointF(1923, 696), PointF(1945, 690), PointF(2017, 675),
+			PointF(2226, 617) })
+		{
+			const float x = (sample.X - 106.f) / 2121.f;
+			const float baseline = 617.f + 596.f * archDown.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.f, "Arch Down differs from DOS baseline");
+		}
+		Require(argc <= 12, "Expected up to eleven PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -189,9 +206,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(taperDown, argv[8]);
 		if (argc >= 10)
 			Render(taperLeft, argv[9], 712);
-		if (argc == 11)
+		if (argc >= 11)
 			Render(taperRight, argv[10], 725);
-		puts("Both pennants, both flags, both slashes and all four tapers passed (505 points each)");
+		if (argc == 12)
+			Render(archDown, argv[11], 1072);
+		puts("Pennants, flags, slashes, tapers and Arch Down passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
