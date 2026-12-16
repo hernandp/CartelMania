@@ -20,80 +20,9 @@
 #include "stdafx.h"
 #include "ShapeTable.h"
 #include "debug.h"
-#include <array>
-#include <algorithm>
+#include "Geometry.h"
 
 using namespace std;
-#define PI 3.14159265358979323846f
-
-namespace
-{
-	const int DOS_UNIT = 16384;
-	const int CURVE_STEPS = 360;
-	const int EDGE_STEPS = 256;
-
-	struct BezierEdge
-	{
-		int y0, x1, y1, x2, y2, y3;
-	};
-
-	// DOS rounds each Bernstein weight before blending the coordinates.
-	POINT BezierPoint(const BezierEdge& edge, int step)
-	{
-		const double t = static_cast<double>(step) / CURVE_STEPS;
-		const double u = 1.0 - t;
-		const int a = static_cast<int>(65536 * u*u*u + 0.5);
-		const int b = static_cast<int>(65536 * 3*u*u*t + 0.5);
-		const int c = static_cast<int>(65536 * 3*u*t*t + 0.5);
-		const int d = static_cast<int>(65536 * t*t*t + 0.5);
-
-		// Control x coordinates are in 256ths, y coordinates in 16384ths.
-		POINT p;
-		p.x = ((b*edge.x1 + c*edge.x2) * (DOS_UNIT / EDGE_STEPS) + d*DOS_UNIT + 32768) >> 16;
-		p.y = (a*edge.y0 + b*edge.y1 + c*edge.y2 + d*edge.y3 + 32768) >> 16;
-		return p;
-	}
-
-	ShapeFn_T MakeBezierEdge(const BezierEdge& edge, bool upper)
-	{
-		// Walk the cubic in increasing x and resample at uniform intervals.
-		array<int, EDGE_STEPS + 1> samples;
-		POINT left = { 0, edge.y0 };
-		POINT right = left;
-		int step = 0;
-		for (int i = 0; i <= EDGE_STEPS; ++i)
-		{
-			const int x = i * (DOS_UNIT / EDGE_STEPS);
-			while (right.x < x)
-			{
-				left = right;
-				right = BezierPoint(edge, ++step);
-			}
-			samples[i] = (x == right.x) ? right.y :
-				left.y + (right.y - left.y)*(x - left.x) / (right.x - left.x);
-		}
-
-		// ShapePath adds the displacement to the original top or bottom.
-		const int origin = upper ? *min_element(samples.begin(), samples.end()) :
-			*max_element(samples.begin(), samples.end());
-		return [samples, origin](float x)
-		{
-			if (x <= 0.0f)
-				return (samples.front() - origin) / static_cast<float>(DOS_UNIT);
-			if (x >= 1.0f)
-				return (samples.back() - origin) / static_cast<float>(DOS_UNIT);
-
-			const float position = x * EDGE_STEPS;
-			const int i = static_cast<int>(position);
-			return (samples[i] - origin + (position - i)*(samples[i+1] - samples[i])) / DOS_UNIT;
-		};
-	}
-
-	ShapeFunc MakeBezierEnvelope(const BezierEdge& top, const BezierEdge& bottom)
-	{
-		return ShapeFunc(MakeBezierEdge(top, true), MakeBezierEdge(bottom, false));
-	}
-}
 
 // Base function catalog
 //
