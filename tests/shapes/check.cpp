@@ -378,7 +378,35 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 555.f + 321.f * doubleConcave.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Double Concave differs from DOS baseline");
 		}
-		Require(argc <= 22, "Expected up to 21 PNG paths (see tests/shapes/README.md)");
+		Require(table.GetCount() >= 22 && table.NameAt(21) == L"Double Convex",
+			"Double Convex missing from shape selector");
+		const auto& doubleConvex = table.LookupName(L"Double Convex");
+		CheckGrid(doubleConvex, [](float x, float y) {
+			const float z = 2.f*x - 1.f;
+			const float inset = z*z * (106.f + 26.f*z*z) / 720.f;
+			return inset + y * (1.f - 2.f*inset);
+		}, "Incorrect Double Convex profile");
+		for (const PointF& sample : { PointF(180, 125), PointF(714, 46), PointF(740, 46),
+			PointF(770, 43), PointF(789, 40), PointF(1080, 28), PointF(1120, 28),
+			PointF(1156, 28), PointF(2001, 93), PointF(2020, 99), PointF(2040, 102),
+			PointF(2060, 105), PointF(2076, 108) })
+		{
+			const float x = (sample.X - 27.f) / 2275.f;
+			const float cap = 161.f + 456.f * doubleConvex.topFunc(x);
+			Require(fabsf(cap - sample.Y) <= 3.f, "Double Convex differs from DOS top edge");
+		}
+		for (const PointF& sample : { PointF(500, 710), PointF(522, 713), PointF(550, 716),
+			PointF(598, 722), PointF(1080, 749), PointF(1120, 749), PointF(1156, 749),
+			PointF(1185, 749), PointF(1260, 749), PointF(1313, 746), PointF(1388, 746),
+			PointF(1444, 743), PointF(1519, 737), PointF(1736, 722), PointF(1758, 719),
+			PointF(1833, 710), PointF(1901, 702), PointF(1975, 690), PointF(2001, 684),
+			PointF(2076, 672), PointF(2250, 631), PointF(2301, 617) })
+		{
+			const float x = (sample.X - 27.f) / 2275.f;
+			const float baseline = 617.f + 456.f * doubleConvex.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.f, "Double Convex differs from DOS baseline");
+		}
+		Require(argc <= 23, "Expected up to 22 PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -419,9 +447,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(convexUp, argv[19], 1104);
 		if (argc >= 21)
 			Render(convexDown, argv[20], 1119);
-		if (argc == 22)
+		if (argc >= 22)
 			Render(doubleConcave, argv[21], 833);
-		puts("All 21 shapes passed (505 points each)");
+		if (argc == 23)
+			Render(doubleConvex, argv[22], 1114);
+		puts("All 22 shapes passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{

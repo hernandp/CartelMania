@@ -168,4 +168,13 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Double Concave", ShapeFunc(
 		[doubleConcaveEdge](float x) { return -doubleConcaveEdge(x); },
 		doubleConcaveEdge)));
+
+	// The DOS center extends 132 pixels above and below the 456-pixel end span.
+	const auto doubleConvexEdge = [](float x) {
+		const float u = 4.0f*x*(1.0f - x);
+		return u * (158.0f - 26.0f*u) / 456.0f;
+	};
+	m_table.push_back(std::make_pair(L"Double Convex", ShapeFunc(
+		[doubleConvexEdge](float x) { return -doubleConvexEdge(x); },
+		doubleConvexEdge)));
 }
