@@ -67,8 +67,8 @@ void ShapeTable::Init()
 		[](float x) { return -0.61f * x; })));
 
 	m_table.push_back(std::make_pair(L"Slash Down", ShapeFunc(
-		[](float x) { return x; },
-		[](float x) { return x; })));
+		[](float x) { return 0.61f * x; },
+		[](float x) { return 0.61f * x; })));
 
 	m_table.push_back(std::make_pair(L"Taper Up", ShapeFunc(
 		[](float x) { return 0.0f; },

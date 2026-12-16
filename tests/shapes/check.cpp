@@ -106,7 +106,11 @@ int wmain(int argc, wchar_t** argv)
 		CheckGrid(slashUp, [](float x, float y) {
 			return (61.f * (1.f - x) + 100.f * y) / 161.f;
 		}, "Incorrect Slash Up rise");
-		Require(argc <= 6, "Expected up to five PNG paths (see tests/shapes/README.md)");
+		const auto& slashDown = table.LookupName(L"Slash Down");
+		CheckGrid(slashDown, [](float x, float y) {
+			return (61.f * x + 100.f * y) / 161.f;
+		}, "Incorrect Slash Down drop");
+		Require(argc <= 7, "Expected up to six PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -115,9 +119,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(rightFlag, argv[3]);
 		if (argc >= 5)
 			Render(leftFlag, argv[4]);
-		if (argc == 6)
+		if (argc >= 6)
 			Render(slashUp, argv[5]);
-		puts("Both pennants, both flags and Slash Up passed (505 points each)");
+		if (argc == 7)
+			Render(slashDown, argv[6]);
+		puts("Both pennants, both flags and both slashes passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{

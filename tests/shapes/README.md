@@ -1,14 +1,14 @@
-# Pennant, flag and Slash Up verification
+# Pennant, flag and slash verification
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All five shapes are always tested.
+Trailing filenames are optional. All six shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
 It resolves all 16 original XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
@@ -34,6 +34,12 @@ text width this gives a rise of about 281 pixels, or 61% of the 460-pixel
 letter height. After fitting the grid, the expected vertical coordinate
 is `(y + 0.61*(1-x)) / 1.61`.
 
+In Slash Down the l at x=1158 spans y=164..621 and the i at x=1819
+spans y=279..735. The baseline drops 114 pixels over 661 horizontal
+pixels, or about 281 pixels across the 1632-pixel text width. This is
+approximately 61% of the letter height. The fitted grid follows
+`(y + 0.61*x) / 1.61`.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text, black fill and an 816 by 355 fitted area. It reproduces the
@@ -47,8 +53,9 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
       Check straight tapers and unclipped edges against DOS. Only pennants end
       in a point. Try HHHHH to see each flag's quarter-height edge on its named side.
 - [ ] Try ABC, abc, and a long mixed-case line on short and wide banners.
-- [ ] Select Slash Up and compare Cartelmania with the DOS reference.
-      Check HHHHH for equal heights, vertical stems and parallel rising edges.
+- [ ] Compare Slash Up and Slash Down with their DOS references using Cartelmania.
+      Check HHHHH for equal heights, vertical stems and parallel edges that
+      rise for Slash Up and descend for Slash Down.
 - [ ] Check Solid, outline and shadow rendering in the editor and print preview.
 - [ ] Open an existing document for each shape, save a copy and reopen it.
       Verify selection, appearance and the exact English XML name (e.g. `Shape="Right Flag"`).
