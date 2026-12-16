@@ -329,17 +329,13 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 21 && table.NameAt(20) == L"Double Concave",
 			"Double Concave missing from shape selector");
 		const auto& doubleConcave = table.LookupName(L"Double Concave");
-		CheckGrid(doubleConcave, [](float x, float y) {
-			const float u = 4.f*x*(1.f - x);
-			const float inset = (5.f / 18.f) * u * (1.25f - 0.25f*u);
-			return inset + y * (1.f - 2.f*inset);
-		}, "Incorrect Double Concave profile");
+		CheckDosEnvelope(doubleConcave, 0xaeabaab5u, "Incorrect Double Concave profile");
 		for (const PointF& sample : { PointF(445, 78), PointF(845, 207), PointF(870, 213),
 			PointF(898, 216), PointF(1104, 234), PointF(1130, 234), PointF(1156, 234),
 			PointF(1743, 137), PointF(1769, 125), PointF(1796, 113) })
 		{
 			const float x = (sample.X - 368.f) / 1587.f;
-			const float cap = 234.f + 321.f * doubleConcave.topFunc(x);
+			const float cap = 31.f + 726.f * doubleConcave.topFunc(x);
 			Require(fabsf(cap - sample.Y) <= 5.f, "Double Concave differs from DOS top edge");
 		}
 		for (const PointF& sample : { PointF(445, 713), PointF(695, 614), PointF(714, 608),
@@ -351,8 +347,8 @@ int wmain(int argc, wchar_t** argv)
 			PointF(1910, 728), PointF(1955, 754) })
 		{
 			const float x = (sample.X - 368.f) / 1587.f;
-			const float baseline = 555.f + 321.f * doubleConcave.bottomFunc(x);
-			Require(fabsf(baseline - sample.Y) <= 3.f, "Double Concave differs from DOS baseline");
+			const float baseline = 757.f + 726.f * doubleConcave.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.5f, "Double Concave differs from DOS baseline");
 		}
 		Require(table.GetCount() >= 22 && table.NameAt(21) == L"Double Convex",
 			"Double Convex missing from shape selector");

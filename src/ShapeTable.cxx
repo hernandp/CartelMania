@@ -61,12 +61,6 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Taper Right", MakeReflectedEnvelope(
 		{ 0, 48, 5120, 128, 5120, 5120 })));
 
-	// Shared by arches and concave edges: zero at the middle, one at either end.
-	const auto edgeCurve = [](float x) {
-		const float z = 2.0f*x - 1.0f;
-		const float u = z*z;
-		return u * (0.75f + 0.25f*u);
-	};
 	m_table.push_back(std::make_pair(L"Arch Down", MakeParallelEnvelope(
 		{ 0, 64, 4096, 192, 4096, 0 })));
 
@@ -96,10 +90,8 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Convex Down", ShapeFunc(
 		flat, MakeBezierEdge({ 8192, 64, 16384, 192, 16384, 8192 }, false))));
 
-	const auto doubleConcaveEdge = [edgeCurve](float x) { return 0.625f * edgeCurve(x); };
-	m_table.push_back(std::make_pair(L"Double Concave", ShapeFunc(
-		[doubleConcaveEdge](float x) { return -doubleConcaveEdge(x); },
-		doubleConcaveEdge)));
+	m_table.push_back(std::make_pair(L"Double Concave", MakeReflectedEnvelope(
+		{ 0, 64, 6144, 192, 6144, 0 })));
 
 	// The DOS center extends 132 pixels above and below the 456-pixel end span.
 	const auto doubleConvexEdge = [](float x) {
