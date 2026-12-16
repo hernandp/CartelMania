@@ -37,6 +37,30 @@ static void CheckGrid(const ShapeFunc& shape, const std::function<float(float, f
 	}
 }
 
+static void CheckBezierEnvelope(const ShapeFunc& shape, unsigned int expectedHash, const char* error)
+{
+	// FNV-1a over the 257 pairs of 14-bit unit coordinates from dos-curves.cjs.
+	unsigned int hash = 2166136261u;
+	for (int i = 0; i <= 256; ++i)
+	{
+		const float x = i / 256.f;
+		const float top = shape.topFunc(x);
+		const float bottom = 1.f + shape.bottomFunc(x);
+		Require(0.f <= top && top < bottom && bottom <= 1.f, error);
+		hash = (hash ^ static_cast<unsigned int>(top * 16384)) * 16777619u;
+		hash = (hash ^ static_cast<unsigned int>(bottom * 16384)) * 16777619u;
+	}
+	Require(hash == expectedHash, error);
+	CheckGrid(shape, [&shape](float x, float y) {
+		const float position = x * 256;
+		const float left = floorf(position) / 256;
+		const float right = ceilf(position) / 256;
+		const float a = shape.topFunc(left)*(1-y) + (1 + shape.bottomFunc(left))*y;
+		const float b = shape.topFunc(right)*(1-y) + (1 + shape.bottomFunc(right))*y;
+		return a + (b-a)*(position - floorf(position));
+	}, error);
+}
+
 static void CheckTaper(const ShapeFunc& shape, float leftHeight, float rightHeight, const char* error)
 {
 	CheckGrid(shape, [=](float x, float y) {
@@ -239,26 +263,7 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Receding Wave differs from DOS baseline");
 		}
 		const auto& ribbon = table.LookupName(L"Ribbon");
-		// FNV-1a over the 257 pairs of 14-bit unit coordinates from dos-curves.cjs.
-		unsigned int hash = 2166136261u;
-		for (int i = 0; i <= 256; ++i)
-		{
-			const float x = i / 256.f;
-			const float top = ribbon.topFunc(x);
-			const float bottom = 1.f + ribbon.bottomFunc(x);
-			Require(0.f <= top && top < bottom && bottom <= 1.f, "Invalid Ribbon span");
-			hash = (hash ^ static_cast<unsigned int>(top * 16384)) * 16777619u;
-			hash = (hash ^ static_cast<unsigned int>(bottom * 16384)) * 16777619u;
-		}
-		Require(hash == 0x3dbb0910u, "Ribbon differs from DOS curve table");
-		CheckGrid(ribbon, [&ribbon](float x, float y) {
-			const float position = x * 256;
-			const float left = floorf(position) / 256;
-			const float right = ceilf(position) / 256;
-			const float a = ribbon.topFunc(left)*(1-y) + (1 + ribbon.bottomFunc(left))*y;
-			const float b = ribbon.topFunc(right)*(1-y) + (1 + ribbon.bottomFunc(right))*y;
-			return a + (b-a)*(position - floorf(position));
-		}, "Incorrect Ribbon profile");
+		CheckBezierEnvelope(ribbon, 0x3dbb0910u, "Incorrect Ribbon profile");
 		for (const PointF& sample : { PointF(874, 197), PointF(900, 194), PointF(918, 194), PointF(1109, 203),
 			PointF(1130, 203), PointF(1158, 203), PointF(1700, 144), PointF(1722, 135),
 			PointF(1750, 123) })
@@ -558,20 +563,14 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 27 && table.NameAt(26) == L"Kinky Ribbon",
 			"Kinky Ribbon missing from shape selector");
 		const auto& kinkyRibbon = table.LookupName(L"Kinky Ribbon");
-		CheckGrid(kinkyRibbon, [](float x, float y) {
-			const double z = 2.0*x - 1.0;
-			const double u = z*z;
-			const double center = 89.1 + z*(36 - 201.7*u + 219.1*u*u - 87.1*u*u*u);
-			const double height = 64.8 + 113.6*u - 110.2*u*u + 42.6*u*u*u;
-			return float((center + (y - 0.5)*height) / 178.2);
-		}, "Incorrect Kinky Ribbon profile");
+		CheckBezierEnvelope(kinkyRibbon, 0x10fb5a78u, "Incorrect Kinky Ribbon profile");
 		for (const PointF& sample : {
 			PointF(32, 71), PointF(40, 69), PointF(45, 68), PointF(188, 53),
 			PointF(198, 53), PointF(208, 53), PointF(286, 61), PointF(296, 62),
 			PointF(306, 65), PointF(532, 30), PointF(540, 27), PointF(552, 24) })
 		{
 			const float x = (sample.X - 5.f)/606.f;
-			const float top = 63.6f + 64.8f*kinkyRibbon.topFunc(x);
+			const float top = 5.f + 182.f*kinkyRibbon.topFunc(x);
 			Require(fabsf(top - sample.Y) <= 3.f, "Kinky Ribbon differs from DOS top edge");
 		}
 		for (const PointF& sample : {
@@ -588,7 +587,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(600, 120), PointF(611, 118) })
 		{
 			const float x = (sample.X - 5.f)/606.f;
-			const float baseline = 128.4f + 64.8f*kinkyRibbon.bottomFunc(x);
+			const float baseline = 5.f + 182.f*(1.f + kinkyRibbon.bottomFunc(x));
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Kinky Ribbon differs from DOS baseline");
 		}
 		Require(argc <= 28, "Expected up to 27 PNG paths (see tests/shapes/README.md)");

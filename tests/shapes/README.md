@@ -150,11 +150,11 @@ upper distance 3.5% larger than the lower one. The test checks 15
 upper samples within six DOS pixels and 45 lower samples within nine.
 The final lowercase a obscures the exact right endpoint.
 
-Kinky Ribbon spans x=5..611 in the corrected DOS capture. The fitted
-centerline bends around y=96. The span grows from 64.8 pixels at the
-middle to 110.8 at both ends. The test checks 12 upper and 42 lower
-samples within three DOS pixels. The full-height ends are extrapolated
-because the rounded C and lowercase a hide the corners.
+Kinky Ribbon uses DOS record 22. Its horizontal controls are reversed
+relative to Ribbon. Both shapes use the same 257-pair checksum and
+interpolation checks, with a separate expected checksum for each.
+The corrected screenshot spans x=5..611. With the envelope fitted to
+y=5..187, all 12 upper and 42 lower samples must agree within three pixels.
 
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,

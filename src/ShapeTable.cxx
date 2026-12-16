@@ -279,15 +279,7 @@ void ShapeTable::Init()
 		[teardropRadius](float x) { return (371.0f - 1.035f*teardropRadius(x)) / 730.0f; },
 		[teardropRadius](float x) { return (teardropRadius(x) - 359.0f) / 730.0f; })));
 
-	// Fit the DOS centerline and the flare from the 64.8-pixel middle span.
-	const auto kinkyRibbonEdge = [](float x, float side) {
-		const float z = 2.0f*x - 1.0f;
-		const float u = z*z;
-		const float bend = z*(36.0f + u*(-201.7f + u*(219.1f - 87.1f*u)));
-		const float flare = u*(56.8f + u*(-55.1f + 21.3f*u));
-		return (bend + side*flare) / 64.8f;
-	};
-	m_table.push_back(std::make_pair(L"Kinky Ribbon", ShapeFunc(
-		[kinkyRibbonEdge](float x) { return kinkyRibbonEdge(x, -1.0f); },
-		[kinkyRibbonEdge](float x) { return kinkyRibbonEdge(x, 1.0f); })));
+	m_table.push_back(std::make_pair(L"Kinky Ribbon", MakeBezierEnvelope(
+		{ 6144, 176, 0, 80, 12288, 0 },
+		{ 16384, 176, 4096, 80, 16384, 10240 })));
 }
