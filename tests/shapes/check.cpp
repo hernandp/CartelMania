@@ -72,14 +72,6 @@ static void CheckDosEnvelope(const ShapeFunc& shape, unsigned int expectedHash, 
 	}, error);
 }
 
-static void CheckTaper(const ShapeFunc& shape, float leftHeight, float rightHeight, const char* error)
-{
-	CheckGrid(shape, [=](float x, float y) {
-		const float height = leftHeight*(1-x) + rightHeight*x;
-		return 0.5f + (y - 0.5f) * height;
-	}, error);
-}
-
 static void Render(const ShapeFunc& shape, const wchar_t* filename, int width = 816)
 {
 	FontFamily font(L"Impact");
@@ -136,7 +128,7 @@ int wmain(int argc, wchar_t** argv)
 		CheckDosEnvelope(right, 0x9f5a6fcdu, "Incorrect Right Pennant profile");
 		CheckDosEnvelope(left, 0xaf82afcdu, "Incorrect Left Pennant profile");
 		CheckDosEnvelope(rightFlag, 0xa1d20fcdu, "Incorrect Right Flag profile");
-		CheckTaper(leftFlag, 0.25f, 1.f, "Incorrect Left Flag taper");
+		CheckDosEnvelope(leftFlag, 0x3ea8dfcdu, "Incorrect Left Flag profile");
 		const auto& slashUp = table.LookupName(L"Slash Up");
 		CheckGrid(slashUp, [](float x, float y) {
 			return (61.f * (1.f - x) + 100.f * y) / 161.f;
