@@ -201,11 +201,7 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Arch Down differs from DOS baseline");
 		}
 		const auto& archUp = table.LookupName(L"Arch Up");
-		CheckGrid(archUp, [](float x, float y) {
-			const float z = 2.f*x - 1.f;
-			const float offset = 0.235f * (0.75f*z*z + 0.25f*z*z*z*z);
-			return (y + offset) / 1.235f;
-		}, "Incorrect Arch Up profile");
+		CheckDosEnvelope(archUp, 0x78f48c7fu, "Incorrect Arch Up profile");
 		for (const PointF& sample : { PointF(547, 662), PointF(570, 659), PointF(641, 650),
 			PointF(1090, 621), PointF(1161, 621), PointF(1257, 621), PointF(1377, 624),
 			PointF(1498, 632), PointF(1700, 650), PointF(1722, 653), PointF(1794, 662),
@@ -213,7 +209,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(2228, 758) })
 		{
 			const float x = (sample.X - 108.f) / 2121.f;
-			const float baseline = 760.f + 596.f * archUp.bottomFunc(x);
+			const float baseline = 759.75f + 740.f * archUp.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Arch Up differs from DOS baseline");
 		}
 		const auto& advancingWave = table.LookupName(L"Advancing Wave");

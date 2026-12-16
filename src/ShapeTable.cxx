@@ -70,8 +70,8 @@ void ShapeTable::Init()
 	const auto archDown = [edgeCurve](float x) { return 0.235f * (1.0f - edgeCurve(x)); };
 	m_table.push_back(std::make_pair(L"Arch Down", ShapeFunc(archDown, archDown)));
 
-	const auto archUp = [archDown](float x) { return -archDown(x); };
-	m_table.push_back(std::make_pair(L"Arch Up", ShapeFunc(archUp, archUp)));
+	m_table.push_back(std::make_pair(L"Arch Up", MakeParallelEnvelope(
+		{ 4096, 64, 0, 192, 0, 4096 })));
 
 	// Fit the DOS wave in units of the 627-pixel reference letter height.
 	const auto advancingWave = [](float x) {
