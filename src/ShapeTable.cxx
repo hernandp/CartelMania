@@ -186,4 +186,20 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Eye", ShapeFunc(
 		[eyeInset](float x) { return (372.0f / 731.0f) * eyeInset(x); },
 		[eyeInset](float x) { return (-359.0f / 731.0f) * eyeInset(x); })));
+
+	// The DOS tips rise 360 pixels from left to right. The square root
+	// rounds the right end while the left tapers to a sharp point.
+	const auto overPaisleyEdge = [](float x, float curve) {
+		const float envelope = x * sqrtf(x < 1.0f ? 1.0f - x : 0.0f);
+		return (envelope * curve - 360.0f*x) / 400.0f;
+	};
+	m_table.push_back(std::make_pair(L"Over Paisley", ShapeFunc(
+		[overPaisleyEdge](float x) {
+			const float z = 2.0f*x - 1.0f;
+			return overPaisleyEdge(x, -1493 + z*(633 + z*(-298 + z*(323 + z*(-419 + 49*z)))));
+		},
+		[overPaisleyEdge](float x) {
+			const float z = 2.0f*x - 1.0f;
+			return overPaisleyEdge(x, -629 + z*(1082 + z*(-279 + z*(188 + z*(-7 + 243*z))))) - 1.0f;
+		})));
 }

@@ -430,7 +430,43 @@ int wmain(int argc, wchar_t** argv)
 			const float x = (sample.X - 303.f)/1733.f;
 			Require(fabsf(757.f + 731.f*eye.bottomFunc(x) - sample.Y) <= 4.f, "Eye differs from DOS baseline");
 		}
-		Require(argc <= 24, "Expected up to 23 PNG paths (see tests/shapes/README.md)");
+		Require(table.GetCount() >= 24 && table.NameAt(23) == L"Over Paisley",
+			"Over Paisley missing from shape selector");
+		const auto& overPaisley = table.LookupName(L"Over Paisley");
+		CheckGrid(overPaisley, [&overPaisley](float x, float y) {
+			const float top = 769.f + 400.f*overPaisley.topFunc(x);
+			const float bottom = 769.f + 400.f*(1.f + overPaisley.bottomFunc(x));
+			Require(bottom >= top, "Over Paisley edges cross");
+			if (x == 0.f || x == 1.f)
+				Require(fabsf(bottom - top) < 0.001f, "Open Over Paisley tip");
+			// Minimum cap height on the 1% grid, in DOS coordinates.
+			return (top + y*(bottom - top) - 25.485525f) / (769.f - 25.485525f);
+		}, "Incorrect Over Paisley profile");
+		for (const PointF& sample : {
+			PointF(351, 769), PointF(380, 706), PointF(400, 665), PointF(425, 626),
+			PointF(450, 582), PointF(475, 544), PointF(842, 201), PointF(870, 184),
+			PointF(896, 169), PointF(1104, 78), PointF(1130, 72), PointF(1161, 64),
+			PointF(1767, 87), PointF(1795, 102), PointF(1820, 116), PointF(1982, 409) })
+		{
+			const float x = (sample.X - 351.f)/1631.f;
+			const float top = 769.f + 400.f*overPaisley.topFunc(x);
+			Require(fabsf(top - sample.Y) <= 6.f, "Over Paisley differs from DOS top edge");
+		}
+		for (const PointF& sample : {
+			PointF(380, 725), PointF(400, 690), PointF(450, 628), PointF(475, 596),
+			PointF(550, 520), PointF(580, 499), PointF(620, 473), PointF(660, 450),
+			PointF(690, 435), PointF(710, 423), PointF(760, 406), PointF(896, 368),
+			PointF(920, 365), PointF(1040, 359), PointF(1104, 362), PointF(1161, 365),
+			PointF(1183, 368), PointF(1236, 376), PointF(1275, 382), PointF(1325, 391),
+			PointF(1366, 400), PointF(1420, 411), PointF(1577, 453), PointF(1591, 458),
+			PointF(1648, 473), PointF(1698, 485), PointF(1749, 496), PointF(1767, 502),
+			PointF(1795, 505), PointF(1820, 508), PointF(1895, 514), PointF(1940, 494) })
+		{
+			const float x = (sample.X - 351.f)/1631.f;
+			const float baseline = 769.f + 400.f*(1.f + overPaisley.bottomFunc(x));
+			Require(fabsf(baseline - sample.Y) <= 6.f, "Over Paisley differs from DOS baseline");
+		}
+		Require(argc <= 25, "Expected up to 24 PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -475,9 +511,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(doubleConcave, argv[21], 833);
 		if (argc >= 23)
 			Render(doubleConvex, argv[22], 1114);
-		if (argc == 24)
+		if (argc >= 24)
 			Render(eye, argv[23], 841);
-		puts("All 23 shapes passed (505 points each)");
+		if (argc == 25)
+			Render(overPaisley, argv[24], 822);
+		puts("All 24 shapes passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{

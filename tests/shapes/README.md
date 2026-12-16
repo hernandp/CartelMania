@@ -4,13 +4,13 @@ From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png obj\shapes\concave-up.png obj\shapes\concave-down.png obj\shapes\convex-up.png obj\shapes\convex-down.png obj\shapes\double-concave.png obj\shapes\double-convex.png obj\shapes\eye.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png obj\shapes\concave-up.png obj\shapes\concave-down.png obj\shapes\convex-up.png obj\shapes\convex-down.png obj\shapes\double-concave.png obj\shapes\double-convex.png obj\shapes\eye.png obj\shapes\over-paisley.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All 23 shapes are always tested.
+Trailing filenames are optional. All 24 shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
-It resolves all 23 XML identifiers and checks five heights at
+It resolves all 24 XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
 vertical coordinate is `x/2 + y*(1-x)` for Right Pennant and
 `(1-x)/2 + y*x` for Left Pennant. The center stays at half height
@@ -127,6 +127,14 @@ Eye spans x=303..2036 in the DOS reference. Two parabolas meet at
 y=398 at both tips and open to y=26..757 at the center. The test
 checks 12 upper and 20 lower edge samples within four DOS pixels.
 
+Over Paisley spans x=351..1982. The left tip starts at y=769 and the
+right tip is estimated at y=409, halfway up the final vertical stroke.
+Both edges use a line between those tips plus x*sqrt(1-x) times a
+polynomial fitted to the DOS silhouette. The upper curve between caps
+is estimated from lowercase heights. The 400-pixel scale converts DOS
+offsets to path units before fitting. The test checks 16 upper and 32
+lower samples within six pixels, closed ends and ordered edges.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
@@ -135,13 +143,20 @@ Taper Left (712 by 355), Taper Right (725 by 355), Arch Down
 Receding Wave (1091 by 355), Ribbon (875 by 355), Rectangle
 (1247 by 355), Concave Up (939 by 355), Concave Down (1015 by 355)
 Convex Up (1104 by 355), Convex Down (1119 by 355), Double Concave (833 by 355),
-Double Convex (1114 by 355) and Eye (841 by 355), matching their
+Double Convex (1114 by 355), Eye (841 by 355) and Over Paisley (822 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
 Ignore glyph design, page guides and rasterization. Keep images untracked.
 
 ## Manual editor checklist
+
+- [ ] Open `over-paisley.cmania` and select Over Paisley after Eye.
+      Compare the narrow lower-left tip, rising arch and rounded right
+      end with the DOS capture. Try short and long mixed-case text and
+      repeated Hs at different widths. Check for clipping or crossed edges.
+      Save a copy and reopen it. Verify `Shape="Over Paisley"` on TopLine
+      and `Shape="Rectangle"` on BottomLine.
 
 - [ ] Open `eye.cmania`. Confirm Eye follows Double Convex in the selector.
       Compare with the DOS reference and try repeated Hs at different widths.
