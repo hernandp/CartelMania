@@ -177,4 +177,13 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Double Convex", ShapeFunc(
 		[doubleConvexEdge](float x) { return -doubleConvexEdge(x); },
 		doubleConvexEdge)));
+
+	// The DOS tips meet at y=398 between the center edges at y=26 and y=757.
+	const auto eyeInset = [](float x) {
+		const float z = 2.0f*x - 1.0f;
+		return z*z;
+	};
+	m_table.push_back(std::make_pair(L"Eye", ShapeFunc(
+		[eyeInset](float x) { return (372.0f / 731.0f) * eyeInset(x); },
+		[eyeInset](float x) { return (-359.0f / 731.0f) * eyeInset(x); })));
 }

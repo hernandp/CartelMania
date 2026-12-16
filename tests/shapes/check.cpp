@@ -406,7 +406,31 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 617.f + 456.f * doubleConvex.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Double Convex differs from DOS baseline");
 		}
-		Require(argc <= 23, "Expected up to 22 PNG paths (see tests/shapes/README.md)");
+		Require(table.GetCount() >= 23 && table.NameAt(22) == L"Eye", "Eye missing from shape selector");
+		const auto& eye = table.LookupName(L"Eye");
+		CheckGrid(eye, [](float x, float y) {
+			const float height = 4.f*x*(1.f - x);
+			return (398.f - 26.f)/731.f*(1.f - height) + y*height;
+		}, "Incorrect Eye profile");
+		for (const PointF& sample : {
+			PointF(303, 395), PointF(825, 84), PointF(850, 75), PointF(880, 67),
+			PointF(1105, 28), PointF(1130, 28), PointF(1162, 26), PointF(1805, 225),
+			PointF(1820, 234), PointF(1840, 245), PointF(1862, 263), PointF(2036, 398) })
+		{
+			const float x = (sample.X - 303.f)/1733.f;
+			Require(fabsf(26.f + 731.f*eye.topFunc(x) - sample.Y) <= 4.f, "Eye differs from DOS top edge");
+		}
+		for (const PointF& sample : {
+			PointF(303, 400), PointF(380, 458), PointF(420, 491), PointF(606, 608),
+			PointF(660, 634), PointF(710, 655), PointF(739, 669), PointF(915, 725),
+			PointF(1105, 754), PointF(1162, 757), PointF(1240, 754), PointF(1342, 743),
+			PointF(1438, 722), PointF(1604, 666), PointF(1679, 634), PointF(1731, 608),
+			PointF(1787, 576), PointF(1840, 543), PointF(1970, 450), PointF(2036, 400) })
+		{
+			const float x = (sample.X - 303.f)/1733.f;
+			Require(fabsf(757.f + 731.f*eye.bottomFunc(x) - sample.Y) <= 4.f, "Eye differs from DOS baseline");
+		}
+		Require(argc <= 24, "Expected up to 23 PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -449,9 +473,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(convexDown, argv[20], 1119);
 		if (argc >= 22)
 			Render(doubleConcave, argv[21], 833);
-		if (argc == 23)
+		if (argc >= 23)
 			Render(doubleConvex, argv[22], 1114);
-		puts("All 22 shapes passed (505 points each)");
+		if (argc == 24)
+			Render(eye, argv[23], 841);
+		puts("All 23 shapes passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
