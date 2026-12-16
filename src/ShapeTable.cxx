@@ -65,9 +65,8 @@ void ShapeTable::Init()
 		taperLeftInset,
 		[taperLeftInset](float x) { return 1.0f - taperLeftInset(x); })));
 
-	m_table.push_back(std::make_pair(L"Taper Right", ShapeFunc(
-		[taperLeftInset](float x) { return taperLeftInset(1.0f - x); },
-		[taperLeftInset](float x) { return 1.0f - taperLeftInset(1.0f - x); })));
+	m_table.push_back(std::make_pair(L"Taper Right", MakeReflectedEnvelope(
+		{ 0, 48, 5120, 128, 5120, 5120 })));
 
 	// Shared by arches and concave edges: zero at the middle, one at either end.
 	const auto edgeCurve = [](float x) {

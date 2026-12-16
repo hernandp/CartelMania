@@ -173,10 +173,7 @@ int wmain(int argc, wchar_t** argv)
 				"Taper Left differs from DOS edges");
 		}
 		const auto& taperRight = table.LookupName(L"Taper Right");
-		CheckGrid(taperRight, [](float x, float y) {
-			const float curve = powf(1.f - x, 4.f) * (1.f - 1.2f*x + 2.f*x*x);
-			return 0.5f + (y - 0.5f) * (0.385f + 0.615f * curve);
-		}, "Incorrect Taper Right curve");
+		CheckDosEnvelope(taperRight, 0xe24bd779u, "Incorrect Taper Right profile");
 		const EdgeSample rightEdges[] = {
 			{600, 87, 705}, {1120, 240, 549}, {1165, 242, 546},
 			{1637, 257, 532}, {1677, 257, 532}
@@ -184,8 +181,8 @@ int wmain(int argc, wchar_t** argv)
 		for (const auto& sample : rightEdges)
 		{
 			const float x = (sample.x - 531.f) / 1275.f;
-			const float top = 31.f + 364.f * taperRight.topFunc(x);
-			const float bottom = 395.f + 364.f * taperRight.bottomFunc(x);
+			const float top = 28.5f + 732.f * taperRight.topFunc(x);
+			const float bottom = 760.5f + 732.f * taperRight.bottomFunc(x);
 			Require(fabsf(top - sample.top) <= 5.f && fabsf(bottom - sample.bottom) <= 5.f,
 				"Taper Right differs from DOS edges");
 		}
