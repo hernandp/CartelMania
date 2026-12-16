@@ -130,9 +130,7 @@ int wmain(int argc, wchar_t** argv)
 		CheckDosEnvelope(rightFlag, 0xa1d20fcdu, "Incorrect Right Flag profile");
 		CheckDosEnvelope(leftFlag, 0x3ea8dfcdu, "Incorrect Left Flag profile");
 		const auto& slashUp = table.LookupName(L"Slash Up");
-		CheckGrid(slashUp, [](float x, float y) {
-			return (61.f * (1.f - x) + 100.f * y) / 161.f;
-		}, "Incorrect Slash Up rise");
+		CheckDosEnvelope(slashUp, 0xc896e7cdu, "Incorrect Slash Up profile");
 		const auto& slashDown = table.LookupName(L"Slash Down");
 		CheckGrid(slashDown, [](float x, float y) {
 			return (61.f * x + 100.f * y) / 161.f;
