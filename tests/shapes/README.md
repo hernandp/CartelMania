@@ -1,14 +1,14 @@
-# Pennant, flag, slash and Taper Up verification
+# Pennant, flag, slash and Taper Up/Down verification
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All seven shapes are always tested.
+Trailing filenames are optional. All eight shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
 It resolves all 16 original XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
@@ -46,6 +46,11 @@ height at the narrow end. The fitted lower displacement starts at one
 such height and approaches zero at the right. The test checks seven
 measured baseline positions within three pixels to allow for DOS pixel steps.
 
+Taper Down mirrors that curve horizontally. The DOS reference has the
+same text width and a narrow-end baseline at y=394. Nine stem samples
+check the gradual drop on the left and the steeper drop on the right
+with the same three-pixel tolerance.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text, black fill and an 816 by 355 fitted area. It reproduces the
@@ -62,6 +67,8 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
 - [ ] Compare Taper Up with the DOS reference using Cartelmania. With HHHHH,
       check that the tops align and the baseline rises quickly then levels
       off near half the original height on the right.
+- [ ] Repeat with Taper Down. Check that the tops stay aligned, the left
+      baseline starts nearly level and the rightmost letters grow downward.
 - [ ] Compare Slash Up and Slash Down with their DOS references using Cartelmania.
       Check HHHHH for equal heights, vertical stems and parallel edges that
       rise for Slash Up and descend for Slash Down.

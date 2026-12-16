@@ -80,7 +80,11 @@ void ShapeTable::Init()
 
 	m_table.push_back(std::make_pair(L"Taper Down", ShapeFunc(
 		[](float x) { return 0.0f; },
-		[](float x) { return x*x; })));
+		[](float x) {
+			// Mirror the Taper Up baseline so the drop is steepest at the right.
+			const float t = 1.0f - x;
+			return x*x*x*x * (1.0f - 1.2f*t + 2.0f*t*t);
+		})));
 
 	m_table.push_back(std::make_pair(L"Taper Left", ShapeFunc(
 		[](float x) { return 1.0f - x; },

@@ -122,7 +122,19 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 391.f + 369.f * taperUp.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Taper Up differs from DOS baseline");
 		}
-		Require(argc <= 8, "Expected up to seven PNG paths (see tests/shapes/README.md)");
+		const auto& taperDown = table.LookupName(L"Taper Down");
+		CheckGrid(taperDown, [](float x, float y) {
+			return 0.5f * y * (1.f + powf(x, 4.f) * (1.8f - 2.8f*x + 2.f*x*x));
+		}, "Incorrect Taper Down curve");
+		for (const PointF& sample : { PointF(730, 394), PointF(1109, 409), PointF(1162, 414),
+			PointF(1319, 435), PointF(1570, 497), PointF(1620, 517), PointF(1716, 567),
+			PointF(1734, 576), PointF(1784, 611) })
+		{
+			const float x = (sample.X - 397.f) / 1541.f;
+			const float baseline = 394.f + 369.f * taperDown.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.f, "Taper Down differs from DOS baseline");
+		}
+		Require(argc <= 9, "Expected up to eight PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -135,9 +147,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(slashUp, argv[5]);
 		if (argc >= 7)
 			Render(slashDown, argv[6]);
-		if (argc == 8)
+		if (argc >= 8)
 			Render(taperUp, argv[7]);
-		puts("Both pennants, both flags, both slashes and Taper Up passed (505 points each)");
+		if (argc == 9)
+			Render(taperDown, argv[8]);
+		puts("Both pennants, both flags, both slashes and Taper Up/Down passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
