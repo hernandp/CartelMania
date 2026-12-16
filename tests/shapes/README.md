@@ -4,13 +4,13 @@ From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png obj\shapes\concave-up.png obj\shapes\concave-down.png obj\shapes\convex-up.png obj\shapes\convex-down.png obj\shapes\double-concave.png obj\shapes\double-convex.png obj\shapes\eye.png obj\shapes\over-paisley.png obj\shapes\under-paisley.png obj\shapes\teardrop.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png obj\shapes\rectangle.png obj\shapes\concave-up.png obj\shapes\concave-down.png obj\shapes\convex-up.png obj\shapes\convex-down.png obj\shapes\double-concave.png obj\shapes\double-convex.png obj\shapes\eye.png obj\shapes\over-paisley.png obj\shapes\under-paisley.png obj\shapes\teardrop.png obj\shapes\kinky-ribbon.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All 26 shapes are always tested.
+Trailing filenames are optional. All 27 shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
-It resolves all 26 XML identifiers and checks five heights at
+It resolves all 27 XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
 vertical coordinate is `x/2 + y*(1-x)` for Right Pennant and
 `(1-x)/2 + y*x` for Left Pennant. The center stays at half height
@@ -148,6 +148,12 @@ upper distance 3.5% larger than the lower one. The test checks 15
 upper samples within six DOS pixels and 45 lower samples within nine.
 The final lowercase a obscures the exact right endpoint.
 
+Kinky Ribbon spans x=5..611 in the corrected DOS capture. The fitted
+centerline bends around y=96. The span grows from 64.8 pixels at the
+middle to 110.8 at both ends. The test checks 12 upper and 42 lower
+samples within three DOS pixels. The full-height ends are extrapolated
+because the rounded C and lowercase a hide the corners.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
@@ -157,13 +163,21 @@ Receding Wave (1091 by 355), Ribbon (875 by 355), Rectangle
 (1247 by 355), Concave Up (939 by 355), Concave Down (1015 by 355)
 Convex Up (1104 by 355), Convex Down (1119 by 355), Double Concave (833 by 355),
 Double Convex (1114 by 355), Eye (841 by 355), Over Paisley (822 by 355),
-Under Paisley (787 by 355) and Teardrop (793 by 355), matching their
+Under Paisley (787 by 355), Teardrop (793 by 355) and Kinky Ribbon
+(1388 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
 Ignore glyph design, page guides and rasterization. Keep images untracked.
 
 ## Manual editor checklist
+
+- [ ] Open `kinky-ribbon.cmania`. Confirm Kinky Ribbon follows Teardrop.
+      Compare with the corrected DOS capture and switch to Ribbon to
+      check the difference in bend and letter height. Try repeated Hs
+      and short and long mixed-case text at different widths. Check both
+      ends for clipping. Save a copy and reopen it. Verify
+      `Shape="Kinky Ribbon"` on TopLine and `Shape="Rectangle"` on BottomLine.
 
 - [ ] Open `teardrop.cmania` and select Teardrop after Under Paisley.
       Compare the thin left tail and rounded right end with DOS. Try short

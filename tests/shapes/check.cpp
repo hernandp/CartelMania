@@ -541,7 +541,43 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 754.f + 730.f*teardrop.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 9.f, "Teardrop differs from DOS baseline");
 		}
-		Require(argc <= 27, "Expected up to 26 PNG paths (see tests/shapes/README.md)");
+		Require(table.GetCount() >= 27 && table.NameAt(26) == L"Kinky Ribbon",
+			"Kinky Ribbon missing from shape selector");
+		const auto& kinkyRibbon = table.LookupName(L"Kinky Ribbon");
+		CheckGrid(kinkyRibbon, [](float x, float y) {
+			const double z = 2.0*x - 1.0;
+			const double u = z*z;
+			const double center = 89.1 + z*(36 - 201.7*u + 219.1*u*u - 87.1*u*u*u);
+			const double height = 64.8 + 113.6*u - 110.2*u*u + 42.6*u*u*u;
+			return float((center + (y - 0.5)*height) / 178.2);
+		}, "Incorrect Kinky Ribbon profile");
+		for (const PointF& sample : {
+			PointF(32, 71), PointF(40, 69), PointF(45, 68), PointF(188, 53),
+			PointF(198, 53), PointF(208, 53), PointF(286, 61), PointF(296, 62),
+			PointF(306, 65), PointF(532, 30), PointF(540, 27), PointF(552, 24) })
+		{
+			const float x = (sample.X - 5.f)/606.f;
+			const float top = 63.6f + 64.8f*kinkyRibbon.topFunc(x);
+			Require(fabsf(top - sample.Y) <= 3.f, "Kinky Ribbon differs from DOS top edge");
+		}
+		for (const PointF& sample : {
+			PointF(32, 179), PointF(40, 177), PointF(45, 175), PointF(90, 161),
+			PointF(110, 154), PointF(120, 152), PointF(131, 149), PointF(137, 147),
+			PointF(145, 145), PointF(157, 142), PointF(208, 129), PointF(220, 128),
+			PointF(245, 125), PointF(255, 125), PointF(286, 124), PointF(296, 125),
+			PointF(306, 127), PointF(314, 129), PointF(325, 131), PointF(334, 133),
+			PointF(348, 135), PointF(358, 136), PointF(368, 138), PointF(383, 139),
+			PointF(393, 139), PointF(403, 140), PointF(430, 140), PointF(441, 139),
+			PointF(454, 138), PointF(461, 138), PointF(467, 137), PointF(479, 136),
+			PointF(487, 135), PointF(505, 133), PointF(515, 133), PointF(525, 131),
+			PointF(532, 130), PointF(540, 129), PointF(552, 127), PointF(590, 121),
+			PointF(600, 120), PointF(611, 118) })
+		{
+			const float x = (sample.X - 5.f)/606.f;
+			const float baseline = 128.4f + 64.8f*kinkyRibbon.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.f, "Kinky Ribbon differs from DOS baseline");
+		}
+		Require(argc <= 28, "Expected up to 27 PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -592,9 +628,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(overPaisley, argv[24], 822);
 		if (argc >= 26)
 			Render(underPaisley, argv[25], 787);
-		if (argc == 27)
+		if (argc >= 27)
 			Render(teardrop, argv[26], 793);
-		puts("All 26 shapes passed (505 points each)");
+		if (argc == 28)
+			Render(kinkyRibbon, argv[27], 1388);
+		puts("All 27 shapes passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
