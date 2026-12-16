@@ -1,14 +1,14 @@
-# Pennant, flag, slash and Taper Up/Down verification
+# Pennant, flag, slash and Taper Up/Down/Left verification
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All eight shapes are always tested.
+Trailing filenames are optional. All nine shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
 It resolves all 16 original XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
@@ -51,9 +51,17 @@ same text width and a narrow-end baseline at y=394. Nine stem samples
 check the gradual drop on the left and the steeper drop on the right
 with the same three-pixel tolerance.
 
+Taper Left expands symmetrically about y=393 across x=528..1803.
+The C is about 280 pixels tall. Extrapolating the curved edges to the
+right gives an estimated full height of 728 pixels, so the narrow end
+retains about 38.5%. Six columns through the C, l and i check both
+edges within five DOS pixels, allowing for glyph curvature and pixel steps.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
-256-unit text, black fill and an 816 by 355 fitted area. It reproduces the
+256-unit text and black fill. The fitted area is 816 by 355 except for
+Taper Left, which uses 712 by 355 to match its DOS text proportions.
+It reproduces the
 solid path fit without launching the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
 Ignore glyph design, page guides and rasterization. Keep images untracked.
@@ -69,6 +77,9 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
       off near half the original height on the right.
 - [ ] Repeat with Taper Down. Check that the tops stay aligned, the left
       baseline starts nearly level and the rightmost letters grow downward.
+- [ ] Select Taper Left. Check that the C stays open and readable and that
+      HHHHH expands in both directions toward the right. Compare with Left
+      Pennant, which should still end in a point on the left.
 - [ ] Compare Slash Up and Slash Down with their DOS references using Cartelmania.
       Check HHHHH for equal heights, vertical stems and parallel edges that
       rise for Slash Up and descend for Slash Down.

@@ -86,9 +86,15 @@ void ShapeTable::Init()
 			return x*x*x*x * (1.0f - 1.2f*t + 2.0f*t*t);
 		})));
 
+	// The DOS left edge retains about 38.5% of full height, centered vertically.
+	const auto taperLeftInset = [](float x) {
+		const float t = 1.0f - x;
+		const float curve = x*x*x*x * (1.0f - 1.2f*t + 2.0f*t*t);
+		return 0.615f * (1.0f - curve);
+	};
 	m_table.push_back(std::make_pair(L"Taper Left", ShapeFunc(
-		[](float x) { return 1.0f - x; },
-		[](float x) { return x; })));
+		taperLeftInset,
+		[taperLeftInset](float x) { return 1.0f - taperLeftInset(x); })));
 
 	m_table.push_back(std::make_pair(L"Taper Right", ShapeFunc(
 		[](float x) { return sqrtf(x); },

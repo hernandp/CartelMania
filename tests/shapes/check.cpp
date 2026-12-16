@@ -45,7 +45,7 @@ static void CheckTaper(const ShapeFunc& shape, float leftHeight, float rightHeig
 	}, error);
 }
 
-static void Render(const ShapeFunc& shape, const wchar_t* filename)
+static void Render(const ShapeFunc& shape, const wchar_t* filename, int width = 816)
 {
 	FontFamily font(L"Impact");
 	Require(font.GetLastStatus() == Ok, "Impact is required for the visual fixture");
@@ -56,7 +56,7 @@ static void Render(const ShapeFunc& shape, const wchar_t* filename)
 		"Cannot construct text");
 	Require(letters.Flatten() == Ok, "Cannot flatten text");
 	SubdividePath(letters, source);
-	const RectF target(8, 8, 816, 355);
+	const RectF target(8, 8, REAL(width), 355);
 	std::unique_ptr<GraphicsPath> path(ShapePath(source, shape, target));
 	RectF bounds;
 	Require(path->GetBounds(&bounds) == Ok && bounds.Width > 0 && bounds.Height > 0, "Empty text");
@@ -65,7 +65,7 @@ static void Render(const ShapeFunc& shape, const wchar_t* filename)
 	fit.Scale(target.Width / bounds.Width, target.Height / bounds.Height);
 	fit.Translate(-bounds.X, -bounds.Y);
 	Require(path->Transform(&fit) == Ok, "Cannot fit text");
-	Bitmap bitmap(832, 371);
+	Bitmap bitmap(width + 16, 371);
 	{
 		Graphics graphics(&bitmap);
 		graphics.Clear(Color::White);
@@ -134,7 +134,26 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 394.f + 369.f * taperDown.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Taper Down differs from DOS baseline");
 		}
-		Require(argc <= 9, "Expected up to eight PNG paths (see tests/shapes/README.md)");
+		const auto& taperLeft = table.LookupName(L"Taper Left");
+		CheckGrid(taperLeft, [](float x, float y) {
+			const float curve = powf(x, 4.f) * (1.8f - 2.8f*x + 2.f*x*x);
+			return 0.5f + (y - 0.5f) * (0.385f + 0.615f * curve);
+		}, "Incorrect Taper Left curve");
+		// Full-height letters in the DOS reference, including the dot of the i.
+		struct EdgeSample { float x, top, bottom; };
+		const EdgeSample edges[] = {
+			{604, 255, 533}, {1116, 246, 541}, {1162, 243, 544},
+			{1633, 141, 644}, {1655, 129, 653}, {1675, 117, 664}
+		};
+		for (const auto& sample : edges)
+		{
+			const float x = (sample.x - 528.f) / 1275.f;
+			const float top = 29.f + 364.f * taperLeft.topFunc(x);
+			const float bottom = 393.f + 364.f * taperLeft.bottomFunc(x);
+			Require(fabsf(top - sample.top) <= 5.f && fabsf(bottom - sample.bottom) <= 5.f,
+				"Taper Left differs from DOS edges");
+		}
+		Require(argc <= 10, "Expected up to nine PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -149,9 +168,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(slashDown, argv[6]);
 		if (argc >= 8)
 			Render(taperUp, argv[7]);
-		if (argc == 9)
+		if (argc >= 9)
 			Render(taperDown, argv[8]);
-		puts("Both pennants, both flags, both slashes and Taper Up/Down passed (505 points each)");
+		if (argc == 10)
+			Render(taperLeft, argv[9], 712);
+		puts("Both pennants, both flags, both slashes and Taper Up/Down/Left passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
