@@ -491,12 +491,7 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 25 && table.NameAt(24) == L"Under Paisley",
 			"Under Paisley missing from shape selector");
 		const auto& underPaisley = table.LookupName(L"Under Paisley");
-		CheckGrid(underPaisley, [&underPaisley](float x, float y) {
-			const float top = 400.f*(underPaisley.topFunc(x) - 1.f);
-			const float bottom = 400.f*underPaisley.bottomFunc(x);
-			return (top + y*(bottom - top)) / (769.f - 25.485525f);
-		}, "Incorrect Under Paisley profile");
-		// Rotate the DOS edge coordinates around the fitted midline at y=394.
+		CheckBezierEnvelope(underPaisley, 0x337226d7u, "Incorrect Under Paisley profile");
 		for (const PointF& sample : {
 			PointF(420, 283), PointF(440, 275), PointF(450, 275), PointF(465, 278),
 			PointF(837, 357), PointF(864, 363), PointF(890, 368), PointF(1099, 412),
@@ -504,7 +499,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(1815, 231), PointF(1977, 25) })
 		{
 			const float x = (sample.X - 346.f)/1631.f;
-			const float top = 788.f - 769.f + 400.f*(underPaisley.topFunc(x) - 1.f);
+			const float top = 27.f + 735.f*underPaisley.topFunc(x);
 			Require(fabsf(top - sample.Y) <= 7.f, "Under Paisley differs from DOS top edge");
 		}
 		for (const PointF& sample : {
@@ -521,7 +516,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(1880, 206), PointF(1900, 171) })
 		{
 			const float x = (sample.X - 346.f)/1631.f;
-			const float baseline = 788.f - 769.f + 400.f*underPaisley.bottomFunc(x);
+			const float baseline = 762.f + 735.f*underPaisley.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 7.f, "Under Paisley differs from DOS baseline");
 		}
 		Require(table.GetCount() >= 26 && table.NameAt(25) == L"Teardrop",

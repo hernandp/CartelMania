@@ -250,22 +250,9 @@ void ShapeTable::Init()
 		{ 20165, 63, 0, 255, 0, 11974 },
 		{ 20165, 82, 0, 255, 21741, 11974 })));
 
-	// Keep Under Paisley's rotated polynomial until its own DOS record is used.
-	const auto paisleyEdge = [](float x, float curve) {
-		const float envelope = x * sqrtf(x < 1.0f ? 1.0f - x : 0.0f);
-		return (envelope * curve - 360.0f*x) / 400.0f;
-	};
-	m_table.push_back(std::make_pair(L"Under Paisley", ShapeFunc(
-		[paisleyEdge](float x) {
-			const float t = 1.0f - x;
-			const float z = 2.0f*t - 1.0f;
-			return 1.0f - paisleyEdge(t, -629 + z*(1082 + z*(-279 + z*(188 + z*(-7 + 243*z)))));
-		},
-		[paisleyEdge](float x) {
-			const float t = 1.0f - x;
-			const float z = 2.0f*t - 1.0f;
-			return -paisleyEdge(t, -1493 + z*(633 + z*(-298 + z*(323 + z*(-419 + 49*z)))));
-		})));
+	m_table.push_back(std::make_pair(L"Under Paisley", MakeBezierEnvelope(
+		{ 9767, 0, 0, 173, 21741, 1576 },
+		{ 9767, 0, 21741, 192, 21741, 1576 })));
 
 	// After normalization the DOS reflected edge has the opposite displacement.
 	const auto teardrop = MakeBezierEdge({ 18425, 129, 18425, 255, 0, 18425 }, true);

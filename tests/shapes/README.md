@@ -136,11 +136,11 @@ The screenshot fixture uses x=353 within the first pixel block
 y=767 and y=395. With fitted bounds y=21..765 the test checks
 16 upper and 32 lower samples within six pixels.
 
-Under Paisley spans x=346..1977. Its rounded left end and upper-right
-tip follow the original polynomial approximation rotated 180 degrees. The paired
-edge heights sum to approximately 788 DOS pixels. The test checks the
-rotation across the grid and compares 14 upper and 42 lower samples
-within seven pixels. The curved C obscures the exact left endpoint.
+Under Paisley uses the two cubic edges of DOS record 26. The checksum
+covers 257 pairs, including a span of 38/16384 at both tips. The second
+x controls are 173/256 on top and 192/256 on the bottom. With screenshot
+bounds x=346..1977 and fitted y=27..762, the test checks 14 upper and
+42 lower samples within seven pixels.
 
 Teardrop uses the upper cubic from DOS record 24 and reflects its
 normalized displacement for the lower edge. The 257-pair checksum
