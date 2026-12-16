@@ -66,11 +66,16 @@ least squares. Errors below are absolute distances in screenshot pixels.
 
 | Shape | Points | Mean | Maximum |
 |---|---:|---:|---:|
-| Ribbon | 36 | 1.29 | 4.42 |
+| Ribbon | 36 | 1.09 | 3.36 |
 | Kinky Ribbon | 54 | 0.48 | 1.83 |
 | Teardrop | 60 | 2.53 | 10.49 |
 | Over Paisley | 48 | 3.25 | 16.79 |
 | Under Paisley | 56 | 1.72 | 5.82 |
+
+Ribbon uses the leading edge of the final enlarged pixel at x=1894.
+The least-squares fit here minimizes squared error. The C++ screenshot
+test uses fixed bounds of y=31..763 to keep every error within three
+pixels. Its separate table checksum is independent of screenshot bounds.
 
 This checks the reconstructed envelope against visible text. It does
 not reproduce DOS font outlines, layout or rasterization. Several maxima

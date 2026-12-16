@@ -239,18 +239,32 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Receding Wave differs from DOS baseline");
 		}
 		const auto& ribbon = table.LookupName(L"Ribbon");
-		CheckGrid(ribbon, [](float x, float y) {
-			const float z = 2.f*x - 1.f;
-			const float center = 369.5f + 39.f*z - 180.f*z*z*z;
-			const float height = 387.f + 70.f*z*z;
-			return (center + (y - 0.5f)*height) / 739.f;
+		// FNV-1a over the 257 pairs of 14-bit unit coordinates from dos-curves.cjs.
+		unsigned int hash = 2166136261u;
+		for (int i = 0; i <= 256; ++i)
+		{
+			const float x = i / 256.f;
+			const float top = ribbon.topFunc(x);
+			const float bottom = 1.f + ribbon.bottomFunc(x);
+			Require(0.f <= top && top < bottom && bottom <= 1.f, "Invalid Ribbon span");
+			hash = (hash ^ static_cast<unsigned int>(top * 16384)) * 16777619u;
+			hash = (hash ^ static_cast<unsigned int>(bottom * 16384)) * 16777619u;
+		}
+		Require(hash == 0x3dbb0910u, "Ribbon differs from DOS curve table");
+		CheckGrid(ribbon, [&ribbon](float x, float y) {
+			const float position = x * 256;
+			const float left = floorf(position) / 256;
+			const float right = ceilf(position) / 256;
+			const float a = ribbon.topFunc(left)*(1-y) + (1 + ribbon.bottomFunc(left))*y;
+			const float b = ribbon.topFunc(right)*(1-y) + (1 + ribbon.bottomFunc(right))*y;
+			return a + (b-a)*(position - floorf(position));
 		}, "Incorrect Ribbon profile");
 		for (const PointF& sample : { PointF(874, 197), PointF(900, 194), PointF(918, 194), PointF(1109, 203),
 			PointF(1130, 203), PointF(1158, 203), PointF(1700, 144), PointF(1722, 135),
 			PointF(1750, 123) })
 		{
-			const float x = (sample.X - 430.f) / 1467.f;
-			const float top = 205.f + 387.f * ribbon.topFunc(x);
+			const float x = (sample.X - 430.f) / 1464.f;
+			const float top = 31.f + 732.f * ribbon.topFunc(x);
 			Require(fabsf(top - sample.Y) <= 3.f, "Ribbon differs from DOS top edge");
 		}
 		for (const PointF& sample : { PointF(700, 627), PointF(734, 618), PointF(750, 612), PointF(780, 606),
@@ -259,10 +273,10 @@ int wmain(int argc, wchar_t** argv)
 			PointF(1308, 600), PointF(1343, 600), PointF(1390, 603), PointF(1490, 600),
 			PointF(1532, 597), PointF(1548, 597), PointF(1596, 591), PointF(1640, 583),
 			PointF(1686, 574), PointF(1700, 568), PointF(1722, 562), PointF(1750, 556),
-			PointF(1850, 512), PointF(1870, 500), PointF(1896, 486) })
+			PointF(1850, 512), PointF(1870, 500), PointF(1894, 486) })
 		{
-			const float x = (sample.X - 430.f) / 1467.f;
-			const float baseline = 592.f + 387.f * ribbon.bottomFunc(x);
+			const float x = (sample.X - 430.f) / 1464.f;
+			const float baseline = 31.f + 732.f * (1.f + ribbon.bottomFunc(x));
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Ribbon differs from DOS baseline");
 		}
 		const auto& rectangle = table.LookupName(L"Rectangle");

@@ -82,10 +82,12 @@ Receding Wave reverses the vertical displacement. Its DOS reference
 spans x=49..2283 with a crest at y=650 and a dip at y=758. The test
 checks 20 independent baseline samples within three pixels.
 
-Ribbon spans x=430..1897 in the DOS reference. The fitted centerline
-rises from left to right with a shallow dip in the middle. The vertical
-span grows from 387 pixels at the center to 457 at either end. The test
-checks nine upper-edge and 27 baseline samples within three pixels.
+Ribbon uses two cubic edges from DOS record 21. The test checks a checksum
+of all 257 upper/lower pairs from [the DOS reconstruction](dos-curves.md)
+and checks interpolation between samples. The DOS text spans x=430..1897.
+The last enlarged pixel occupies x=1894..1897, so the fixture measures
+between column starts at 430 and 1894. Using a fitted vertical range of
+y=31..763, nine upper and 27 lower samples must agree within three pixels.
 
 Rectangle keeps every normalized grid point in place after Scale to Fit.
 The DOS text spans x=29..2304. The test checks 17 straight-stem baseline
@@ -264,7 +266,8 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
       a crest near 82%, level ends and equal stem heights.
 - [ ] Repeat with Receding Wave. Check for a crest near 18% and a dip
       near 82%, with both ends aligned at the same height as the midpoint.
-- [ ] Compare Ribbon with the DOS reference using Cartelmania. With repeated
+- [ ] Open `ribbon.cmania` and compare Ribbon with the DOS reference.
+      Try short and long mixed-case text at different widths. With repeated
       Hs, check for taller letters at both ends, a slight dip across the
       middle and a smooth rise toward the right without clipping.
 - [ ] Check Solid, outline and shadow rendering in the editor and print preview.
