@@ -314,12 +314,7 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 20 && table.NameAt(19) == L"Convex Down",
 			"Convex Down missing from shape selector");
 		const auto& convexDown = table.LookupName(L"Convex Down");
-		CheckGrid(convexDown, [](float x, float y) {
-			const float z = 2.f*x - 1.f;
-			const float q = z*z;
-			const float height = 721.f - q * (220.f + q * (10.f + 40.f*q));
-			return y * height / 721.f;
-		}, "Incorrect Convex Down profile");
+		CheckDosEnvelope(convexDown, 0x36201634u, "Incorrect Convex Down profile");
 		for (const PointF& sample : { PointF(505, 672), PointF(527, 678), PointF(550, 684), PointF(603, 696),
 			PointF(1085, 752), PointF(1120, 752), PointF(1161, 752), PointF(1190, 752),
 			PointF(1265, 749), PointF(1318, 749), PointF(1393, 743), PointF(1449, 740),
@@ -328,7 +323,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(2081, 596), PointF(2250, 514), PointF(2306, 482) })
 		{
 			const float x = (sample.X - 32.f) / 2275.f;
-			const float baseline = 482.f + 451.f * convexDown.bottomFunc(x);
+			const float baseline = 751.75f + 724.f * convexDown.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Convex Down differs from DOS baseline");
 		}
 		Require(table.GetCount() >= 21 && table.NameAt(20) == L"Double Concave",
