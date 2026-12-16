@@ -55,15 +55,8 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Taper Down", ShapeFunc(
 		flat, MakeBezierEdge({ 8192, 128, 8192, 208, 8192, 16384 }, false))));
 
-	// The DOS left edge retains about 38.5% of full height, centered vertically.
-	const auto taperLeftInset = [](float x) {
-		const float t = 1.0f - x;
-		const float curve = x*x*x*x * (1.0f - 1.2f*t + 2.0f*t*t);
-		return 0.615f * (1.0f - curve);
-	};
-	m_table.push_back(std::make_pair(L"Taper Left", ShapeFunc(
-		taperLeftInset,
-		[taperLeftInset](float x) { return 1.0f - taperLeftInset(x); })));
+	m_table.push_back(std::make_pair(L"Taper Left", MakeReflectedEnvelope(
+		{ 5120, 128, 5120, 208, 5120, 0 })));
 
 	m_table.push_back(std::make_pair(L"Taper Right", MakeReflectedEnvelope(
 		{ 0, 48, 5120, 128, 5120, 5120 })));

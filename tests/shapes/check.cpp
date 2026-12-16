@@ -154,10 +154,7 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Taper Down differs from DOS baseline");
 		}
 		const auto& taperLeft = table.LookupName(L"Taper Left");
-		CheckGrid(taperLeft, [](float x, float y) {
-			const float curve = powf(x, 4.f) * (1.8f - 2.8f*x + 2.f*x*x);
-			return 0.5f + (y - 0.5f) * (0.385f + 0.615f * curve);
-		}, "Incorrect Taper Left curve");
+		CheckDosEnvelope(taperLeft, 0x1f77f339u, "Incorrect Taper Left profile");
 		// Full-height letters in the DOS reference, including the dot of the i.
 		struct EdgeSample { float x, top, bottom; };
 		const EdgeSample edges[] = {
@@ -167,8 +164,8 @@ int wmain(int argc, wchar_t** argv)
 		for (const auto& sample : edges)
 		{
 			const float x = (sample.x - 528.f) / 1275.f;
-			const float top = 29.f + 364.f * taperLeft.topFunc(x);
-			const float bottom = 393.f + 364.f * taperLeft.bottomFunc(x);
+			const float top = 25.75f + 734.f * taperLeft.topFunc(x);
+			const float bottom = 759.75f + 734.f * taperLeft.bottomFunc(x);
 			Require(fabsf(top - sample.top) <= 5.f && fabsf(bottom - sample.bottom) <= 5.f,
 				"Taper Left differs from DOS edges");
 		}
