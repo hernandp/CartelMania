@@ -81,8 +81,8 @@ void ShapeTable::Init()
 	};
 	m_table.push_back(std::make_pair(L"Advancing Wave", ShapeFunc(advancingWave, advancingWave)));
 
-	const auto recedingWave = [advancingWave](float x) { return -advancingWave(x); };
-	m_table.push_back(std::make_pair(L"Receding Wave", ShapeFunc(recedingWave, recedingWave)));
+	m_table.push_back(std::make_pair(L"Receding Wave", MakeParallelEnvelope(
+		{ 4096, 64, 0, 192, 8192, 4096 })));
 
 	// DOS Ribbon control points in y0, x1, y1, x2, y2, y3 order.
 	m_table.push_back(std::make_pair(L"Ribbon", MakeBezierEnvelope(

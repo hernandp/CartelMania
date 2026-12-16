@@ -229,9 +229,7 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Advancing Wave differs from DOS baseline");
 		}
 		const auto& recedingWave = table.LookupName(L"Receding Wave");
-		CheckGrid(recedingWave, [waveProfile](float x, float y) {
-			return waveProfile(1.f - x, y);
-		}, "Incorrect Receding Wave profile");
+		CheckDosEnvelope(recedingWave, 0xe367a7b7u, "Incorrect Receding Wave profile");
 		for (const PointF& sample : { PointF(442, 650), PointF(511, 650), PointF(537, 650),
 			PointF(609, 653), PointF(1084, 694), PointF(1156, 703), PointF(1189, 706),
 			PointF(1259, 714), PointF(1313, 720), PointF(1387, 726), PointF(1441, 732),
@@ -240,7 +238,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(2283, 706) })
 		{
 			const float x = (sample.X - 49.f) / 2234.f;
-			const float baseline = 704.f + 627.f * recedingWave.bottomFunc(x);
+			const float baseline = 757.5f + 739.f * recedingWave.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Receding Wave differs from DOS baseline");
 		}
 		const auto& ribbon = table.LookupName(L"Ribbon");
