@@ -90,13 +90,8 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Concave Down", ShapeFunc(
 		MakeBezierEdge({ 0, 64, 8192, 192, 8192, 0 }, true), flat)));
 
-	// Raise the cap line by 260 pixels at the center of a 461-pixel end height.
 	m_table.push_back(std::make_pair(L"Convex Up", ShapeFunc(
-		[](float x) {
-			const float u = 4.0f*x*(1.0f - x);
-			return -u * (296.0f - 36.0f*u) / 461.0f;
-		},
-		[](float) { return 0.0f; })));
+		MakeBezierEdge({ 8192, 64, 0, 192, 0, 8192 }, true), flat)));
 
 	// The DOS baseline drops 270 pixels at the center from a 451-pixel end height.
 	m_table.push_back(std::make_pair(L"Convex Down", ShapeFunc(

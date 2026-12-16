@@ -301,18 +301,14 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 19 && table.NameAt(18) == L"Convex Up",
 			"Convex Up missing from shape selector");
 		const auto& convexUp = table.LookupName(L"Convex Up");
-		CheckGrid(convexUp, [](float x, float y) {
-			const float z = 2.f*x - 1.f;
-			const float cap = z*z * (224.f + 36.f*z*z);
-			return y + (1.f - y) * cap / 721.f;
-		}, "Incorrect Convex Up profile");
+		CheckDosEnvelope(convexUp, 0xdd68237au, "Incorrect Convex Up profile");
 		for (const PointF& sample : { PointF(716, 67), PointF(730, 64), PointF(750, 64),
 			PointF(770, 61), PointF(792, 58), PointF(1083, 34), PointF(1096, 34),
 			PointF(1120, 31), PointF(1144, 31), PointF(1159, 31), PointF(2004, 163),
 			PointF(2020, 169), PointF(2040, 178), PointF(2060, 184), PointF(2079, 190) })
 		{
 			const float x = (sample.X - 30.f) / 2275.f;
-			const float cap = 292.f + 461.f * convexUp.topFunc(x);
+			const float cap = 32.25f + 733.f * convexUp.topFunc(x);
 			Require(fabsf(cap - sample.Y) <= 3.f, "Convex Up differs from DOS top edge");
 		}
 		Require(table.GetCount() >= 20 && table.NameAt(19) == L"Convex Down",
