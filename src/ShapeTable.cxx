@@ -47,9 +47,7 @@ void ShapeTable::Init()
 
 	m_table.push_back(std::make_pair(L"Slash Up", MakeLinearEnvelope(0.375f, 0.0f, false)));
 
-	m_table.push_back(std::make_pair(L"Slash Down", ShapeFunc(
-		[](float x) { return 0.61f * x; },
-		[](float x) { return 0.61f * x; })));
+	m_table.push_back(std::make_pair(L"Slash Down", MakeLinearEnvelope(0.0f, 0.375f, false)));
 
 	m_table.push_back(std::make_pair(L"Taper Up", ShapeFunc(
 		[](float x) { return 0.0f; },

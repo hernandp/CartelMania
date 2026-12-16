@@ -132,9 +132,7 @@ int wmain(int argc, wchar_t** argv)
 		const auto& slashUp = table.LookupName(L"Slash Up");
 		CheckDosEnvelope(slashUp, 0xc896e7cdu, "Incorrect Slash Up profile");
 		const auto& slashDown = table.LookupName(L"Slash Down");
-		CheckGrid(slashDown, [](float x, float y) {
-			return (61.f * x + 100.f * y) / 161.f;
-		}, "Incorrect Slash Down drop");
+		CheckDosEnvelope(slashDown, 0x9f58f7cdu, "Incorrect Slash Down profile");
 		const auto& taperUp = table.LookupName(L"Taper Up");
 		CheckGrid(taperUp, [](float x, float y) {
 			return 0.5f * y * (1.f + powf(1.f - x, 4.f) * (1.f - 1.2f*x + 2.f*x*x));
