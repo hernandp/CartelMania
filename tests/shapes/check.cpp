@@ -134,15 +134,13 @@ int wmain(int argc, wchar_t** argv)
 		const auto& slashDown = table.LookupName(L"Slash Down");
 		CheckDosEnvelope(slashDown, 0x9f58f7cdu, "Incorrect Slash Down profile");
 		const auto& taperUp = table.LookupName(L"Taper Up");
-		CheckGrid(taperUp, [](float x, float y) {
-			return 0.5f * y * (1.f + powf(1.f - x, 4.f) * (1.f - 1.2f*x + 2.f*x*x));
-		}, "Incorrect Taper Up curve");
+		CheckDosEnvelope(taperUp, 0xe4b80d42u, "Incorrect Taper Up profile");
 		// Baseline samples from straight stems in the DOS reference (pixel coordinates).
 		for (const PointF& sample : { PointF(730, 508), PointF(780, 488), PointF(1109, 417),
 			PointF(1162, 411), PointF(1319, 400), PointF(1570, 391), PointF(1740, 391) })
 		{
 			const float x = (sample.X - 397.f) / 1541.f;
-			const float baseline = 391.f + 369.f * taperUp.bottomFunc(x);
+			const float baseline = 754.5f + 729.f * taperUp.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Taper Up differs from DOS baseline");
 		}
 		const auto& taperDown = table.LookupName(L"Taper Down");

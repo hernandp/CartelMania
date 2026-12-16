@@ -50,12 +50,7 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Slash Down", MakeLinearEnvelope(0.0f, 0.375f, false)));
 
 	m_table.push_back(std::make_pair(L"Taper Up", ShapeFunc(
-		[](float x) { return 0.0f; },
-		[](float x) {
-			// Fit the DOS baseline while keeping the right end nearly level.
-			const float t = 1.0f - x;
-			return t*t*t*t * (1.0f - 1.2f*x + 2.0f*x*x);
-		})));
+		flat, MakeBezierEdge({ 16384, 48, 8192, 128, 8192, 8192 }, false))));
 
 	m_table.push_back(std::make_pair(L"Taper Down", ShapeFunc(
 		[](float x) { return 0.0f; },
