@@ -1,20 +1,26 @@
-# Right and Left Pennant verification
+# Pennant and Right Flag verification
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png
 ```
 
-Omit both PNG arguments for geometry checks without a font dependency.
-With one filename, only Right Pennant is rendered. Both shapes are always tested.
+Omit PNG arguments for geometry checks without a font dependency.
+Trailing filenames are optional. All three shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
 It resolves all 16 original XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
 vertical coordinate is `x/2 + y*(1-x)` for Right Pennant and
 `(1-x)/2 + y*x` for Left Pennant. The center stays at half height
 and the two edges meet at the named end. Text reads left to right in both.
+
+Right Flag keeps a centered vertical span of `1 - 0.75*x`. In the DOS
+reference the C spans about 707 pixels at x=442 and the i spans 258
+including its dot at x=1768. Extrapolating linearly across the text
+from x=351 to x=1982 gives about 738 and 186 pixels at the ends.
+This suggests a 1/4 height ratio, with the right edge from 37.5% to 62.5%.
 
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
@@ -25,10 +31,11 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
 
 ## Manual editor checklist
 
-- [ ] Select each pennant with Cartelmania in Impact and Scale to Fit.
-      Check the center tip, straight taper and unclipped edges against DOS.
+- [ ] Select each pennant and Right Flag with Cartelmania in Impact and Scale to Fit.
+      Check straight tapers and unclipped edges against DOS. Only pennants end
+      in a point. Try HHHHH to see the flag's quarter-height right edge.
 - [ ] Try ABC, abc, and a long mixed-case line on short and wide banners.
 - [ ] Check Solid, outline and shadow rendering in the editor and print preview.
-- [ ] Open an existing document for each pennant, save a copy and reopen it.
-      Verify selection, appearance and `Shape="Left Pennant"` or `Shape="Right Pennant"`.
+- [ ] Open an existing document for each shape, save a copy and reopen it.
+      Verify selection, appearance and the exact English XML name (e.g. `Shape="Right Flag"`).
 - [ ] Switch to Rectangle and compare with its prior appearance.

@@ -9,9 +9,7 @@ static void Require(bool ok, const char* message)
 		throw std::runtime_error(message);
 }
 
-enum class Tip { Left, Right };
-
-static void CheckPennant(const ShapeFunc& shape, Tip tip)
+static void CheckTaper(const ShapeFunc& shape, float leftHeight, float rightHeight, const char* error)
 {
 	// Offset, non-square source bounds expose normalization mistakes.
 	std::vector<PointF> grid;
@@ -25,7 +23,7 @@ static void CheckPennant(const ShapeFunc& shape, Tip tip)
 	PathData data;
 	Require(result->GetPathData(&data) == Ok && data.Count == int(grid.size()), "Grid topology changed");
 	RectF bounds;
-	Require(result->GetBounds(&bounds) == Ok && bounds.Height > 0, "Empty pennant");
+	Require(result->GetBounds(&bounds) == Ok && bounds.Height > 0, "Empty shape");
 	for (int k = 0; k < data.Count; ++k)
 	{
 		const float x = (k / 5) / 100.f;
@@ -34,10 +32,9 @@ static void CheckPennant(const ShapeFunc& shape, Tip tip)
 		// ShapePath returns local coordinates. ScaleToFit normalizes the output height.
 		Require(fabsf(p.X / 200.f - x) < 1e-5f, "Horizontal displacement");
 		const float actual = (p.Y - bounds.Y) / bounds.Height;
-		const float height = tip == Tip::Left ? x : 1-x;
+		const float height = leftHeight*(1-x) + rightHeight*x;
 		const float expected = 0.5f + (y - 0.5f) * height;
-		Require(fabsf(actual - expected) < 1e-5f,
-			tip == Tip::Left ? "Incorrect Left Pennant taper" : "Incorrect Right Pennant taper");
+		Require(fabsf(actual - expected) < 1e-5f, error);
 	}
 }
 
@@ -92,14 +89,18 @@ int wmain(int argc, wchar_t** argv)
 			table.LookupName(name);
 		const auto& right = table.LookupName(L"Right Pennant");
 		const auto& left = table.LookupName(L"Left Pennant");
-		CheckPennant(right, Tip::Right);
-		CheckPennant(left, Tip::Left);
-		Require(argc <= 3, "Usage: check.exe [right.png [left.png]]");
+		const auto& flag = table.LookupName(L"Right Flag");
+		CheckTaper(right, 1.f, 0.f, "Incorrect Right Pennant taper");
+		CheckTaper(left, 0.f, 1.f, "Incorrect Left Pennant taper");
+		CheckTaper(flag, 1.f, 0.25f, "Incorrect Right Flag taper");
+		Require(argc <= 4, "Usage: check.exe [right.png [left.png [right-flag.png]]]");
 		if (argc >= 2)
 			Render(right, argv[1]);
-		if (argc == 3)
+		if (argc >= 3)
 			Render(left, argv[2]);
-		puts("Right Pennant and Left Pennant passed (505 points each)");
+		if (argc == 4)
+			Render(flag, argv[3]);
+		puts("Right Pennant, Left Pennant and Right Flag passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
