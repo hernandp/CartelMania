@@ -72,7 +72,11 @@ void ShapeTable::Init()
 
 	m_table.push_back(std::make_pair(L"Taper Up", ShapeFunc(
 		[](float x) { return 0.0f; },
-		[](float x) { return 1-sqrtf(x); })));
+		[](float x) {
+			// Fit the DOS baseline while keeping the right end nearly level.
+			const float t = 1.0f - x;
+			return t*t*t*t * (1.0f - 1.2f*x + 2.0f*x*x);
+		})));
 
 	m_table.push_back(std::make_pair(L"Taper Down", ShapeFunc(
 		[](float x) { return 0.0f; },
