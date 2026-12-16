@@ -59,8 +59,8 @@ void ShapeTable::Init()
 		[](float x) { return 1.0f - 0.75f * x; })));
 
 	m_table.push_back(std::make_pair(L"Left Flag", ShapeFunc(
-		[](float x) { return (2.0f/3.0f) - x/1.5f; },
-		[](float x) { return 1.0f - ((2.0f/3.0f) - x/1.5f); })));
+		[](float x) { return 0.75f * (1.0f - x); },
+		[](float x) { return 1.0f - 0.75f * (1.0f - x); })));
 
 	m_table.push_back(std::make_pair(L"Slash Up", ShapeFunc(
 		[](float x) { return -x; },

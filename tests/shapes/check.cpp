@@ -89,18 +89,22 @@ int wmain(int argc, wchar_t** argv)
 			table.LookupName(name);
 		const auto& right = table.LookupName(L"Right Pennant");
 		const auto& left = table.LookupName(L"Left Pennant");
-		const auto& flag = table.LookupName(L"Right Flag");
+		const auto& rightFlag = table.LookupName(L"Right Flag");
+		const auto& leftFlag = table.LookupName(L"Left Flag");
 		CheckTaper(right, 1.f, 0.f, "Incorrect Right Pennant taper");
 		CheckTaper(left, 0.f, 1.f, "Incorrect Left Pennant taper");
-		CheckTaper(flag, 1.f, 0.25f, "Incorrect Right Flag taper");
-		Require(argc <= 4, "Usage: check.exe [right.png [left.png [right-flag.png]]]");
+		CheckTaper(rightFlag, 1.f, 0.25f, "Incorrect Right Flag taper");
+		CheckTaper(leftFlag, 0.25f, 1.f, "Incorrect Left Flag taper");
+		Require(argc <= 5, "Usage: check.exe [right.png [left.png [right-flag.png [left-flag.png]]]]");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
 			Render(left, argv[2]);
-		if (argc == 4)
-			Render(flag, argv[3]);
-		puts("Right Pennant, Left Pennant and Right Flag passed (505 points each)");
+		if (argc >= 4)
+			Render(rightFlag, argv[3]);
+		if (argc == 5)
+			Render(leftFlag, argv[4]);
+		puts("Right Pennant, Left Pennant, Right Flag and Left Flag passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
