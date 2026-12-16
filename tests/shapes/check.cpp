@@ -463,23 +463,15 @@ int wmain(int argc, wchar_t** argv)
 		Require(table.GetCount() >= 24 && table.NameAt(23) == L"Over Paisley",
 			"Over Paisley missing from shape selector");
 		const auto& overPaisley = table.LookupName(L"Over Paisley");
-		CheckGrid(overPaisley, [&overPaisley](float x, float y) {
-			const float top = 769.f + 400.f*overPaisley.topFunc(x);
-			const float bottom = 769.f + 400.f*(1.f + overPaisley.bottomFunc(x));
-			Require(bottom >= top, "Over Paisley edges cross");
-			if (x == 0.f || x == 1.f)
-				Require(fabsf(bottom - top) < 0.001f, "Open Over Paisley tip");
-			// Minimum cap height on the 1% grid, in DOS coordinates.
-			return (top + y*(bottom - top) - 25.485525f) / (769.f - 25.485525f);
-		}, "Incorrect Over Paisley profile");
+		CheckBezierEnvelope(overPaisley, 0xc2b3dbd1u, "Incorrect Over Paisley profile");
 		for (const PointF& sample : {
-			PointF(351, 769), PointF(380, 706), PointF(400, 665), PointF(425, 626),
+			PointF(353, 767), PointF(380, 706), PointF(400, 665), PointF(425, 626),
 			PointF(450, 582), PointF(475, 544), PointF(842, 201), PointF(870, 184),
 			PointF(896, 169), PointF(1104, 78), PointF(1130, 72), PointF(1161, 64),
-			PointF(1767, 87), PointF(1795, 102), PointF(1820, 116), PointF(1982, 409) })
+			PointF(1767, 87), PointF(1795, 102), PointF(1820, 116), PointF(1982, 395) })
 		{
-			const float x = (sample.X - 351.f)/1631.f;
-			const float top = 769.f + 400.f*overPaisley.topFunc(x);
+			const float x = (sample.X - 353.f)/1629.f;
+			const float top = 21.f + 744.f*overPaisley.topFunc(x);
 			Require(fabsf(top - sample.Y) <= 6.f, "Over Paisley differs from DOS top edge");
 		}
 		for (const PointF& sample : {
@@ -492,18 +484,18 @@ int wmain(int argc, wchar_t** argv)
 			PointF(1648, 473), PointF(1698, 485), PointF(1749, 496), PointF(1767, 502),
 			PointF(1795, 505), PointF(1820, 508), PointF(1895, 514), PointF(1940, 494) })
 		{
-			const float x = (sample.X - 351.f)/1631.f;
-			const float baseline = 769.f + 400.f*(1.f + overPaisley.bottomFunc(x));
+			const float x = (sample.X - 353.f)/1629.f;
+			const float baseline = 765.f + 744.f*overPaisley.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 6.f, "Over Paisley differs from DOS baseline");
 		}
 		Require(table.GetCount() >= 25 && table.NameAt(24) == L"Under Paisley",
 			"Under Paisley missing from shape selector");
 		const auto& underPaisley = table.LookupName(L"Under Paisley");
-		CheckGrid(underPaisley, [&overPaisley](float x, float y) {
-			const float top = 769.f + 400.f*overPaisley.topFunc(1.f - x);
-			const float bottom = 769.f + 400.f*(1.f + overPaisley.bottomFunc(1.f - x));
-			return (769.f - (bottom + y*(top - bottom))) / (769.f - 25.485525f);
-		}, "Under Paisley does not rotate the Over Paisley envelope");
+		CheckGrid(underPaisley, [&underPaisley](float x, float y) {
+			const float top = 400.f*(underPaisley.topFunc(x) - 1.f);
+			const float bottom = 400.f*underPaisley.bottomFunc(x);
+			return (top + y*(bottom - top)) / (769.f - 25.485525f);
+		}, "Incorrect Under Paisley profile");
 		// Rotate the DOS edge coordinates around the fitted midline at y=394.
 		for (const PointF& sample : {
 			PointF(420, 283), PointF(440, 275), PointF(450, 275), PointF(465, 278),

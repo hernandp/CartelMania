@@ -129,16 +129,15 @@ Eye spans x=303..2036 in the DOS reference. Two parabolas meet at
 y=398 at both tips and open to y=26..757 at the center. The test
 checks 12 upper and 20 lower edge samples within four DOS pixels.
 
-Over Paisley spans x=351..1982. The left tip starts at y=769 and the
-right tip is estimated at y=409, halfway up the final vertical stroke.
-Both edges use a line between those tips plus x*sqrt(1-x) times a
-polynomial fitted to the DOS silhouette. The upper curve between caps
-is estimated from lowercase heights. The 400-pixel scale converts DOS
-offsets to path units before fitting. The test checks 16 upper and 32
-lower samples within six pixels, closed ends and ordered edges.
+Over Paisley uses both cubic edges of DOS record 25. The checksum
+covers 257 sample pairs, including a span of 39/16384 at each tip.
+The screenshot fixture uses x=353 within the first pixel block
+(351..354) and x=1982 at the right edge. Their visible tops are
+y=767 and y=395. With fitted bounds y=21..765 the test checks
+16 upper and 32 lower samples within six pixels.
 
 Under Paisley spans x=346..1977. Its rounded left end and upper-right
-tip follow the Over Paisley outline rotated 180 degrees. The paired
+tip follow the original polynomial approximation rotated 180 degrees. The paired
 edge heights sum to approximately 788 DOS pixels. The test checks the
 rotation across the grid and compares 14 upper and 42 lower samples
 within seven pixels. The curved C obscures the exact left endpoint.

@@ -246,27 +246,26 @@ void ShapeTable::Init()
 		[eyeInset](float x) { return (372.0f / 731.0f) * eyeInset(x); },
 		[eyeInset](float x) { return (-359.0f / 731.0f) * eyeInset(x); })));
 
-	// The DOS tips rise 360 pixels from left to right. The square root
-	// rounds the right end while the left tapers to a sharp point.
-	const auto overPaisleyEdge = [](float x, float curve) {
+	m_table.push_back(std::make_pair(L"Over Paisley", MakeBezierEnvelope(
+		{ 20165, 63, 0, 255, 0, 11974 },
+		{ 20165, 82, 0, 255, 21741, 11974 })));
+
+	// Keep Under Paisley's rotated polynomial until its own DOS record is used.
+	const auto paisleyEdge = [](float x, float curve) {
 		const float envelope = x * sqrtf(x < 1.0f ? 1.0f - x : 0.0f);
 		return (envelope * curve - 360.0f*x) / 400.0f;
 	};
-	m_table.push_back(std::make_pair(L"Over Paisley", ShapeFunc(
-		[overPaisleyEdge](float x) {
-			const float z = 2.0f*x - 1.0f;
-			return overPaisleyEdge(x, -1493 + z*(633 + z*(-298 + z*(323 + z*(-419 + 49*z)))));
-		},
-		[overPaisleyEdge](float x) {
-			const float z = 2.0f*x - 1.0f;
-			return overPaisleyEdge(x, -629 + z*(1082 + z*(-279 + z*(188 + z*(-7 + 243*z))))) - 1.0f;
-		})));
-
-	// Rotate the Over Paisley envelope by 180 degrees, keeping glyphs upright.
-	const auto& overPaisley = LookupName(L"Over Paisley");
 	m_table.push_back(std::make_pair(L"Under Paisley", ShapeFunc(
-		[bottom = overPaisley.bottomFunc](float x) { return -bottom(1.0f - x); },
-		[top = overPaisley.topFunc](float x) { return -top(1.0f - x); })));
+		[paisleyEdge](float x) {
+			const float t = 1.0f - x;
+			const float z = 2.0f*t - 1.0f;
+			return 1.0f - paisleyEdge(t, -629 + z*(1082 + z*(-279 + z*(188 + z*(-7 + 243*z)))));
+		},
+		[paisleyEdge](float x) {
+			const float t = 1.0f - x;
+			const float z = 2.0f*t - 1.0f;
+			return -paisleyEdge(t, -1493 + z*(633 + z*(-298 + z*(323 + z*(-419 + 49*z)))));
+		})));
 
 	// After normalization the DOS reflected edge has the opposite displacement.
 	const auto teardrop = MakeBezierEdge({ 18425, 129, 18425, 255, 0, 18425 }, true);

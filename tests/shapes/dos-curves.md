@@ -69,9 +69,11 @@ least squares. Errors below are absolute distances in screenshot pixels.
 | Ribbon | 36 | 1.09 | 3.36 |
 | Kinky Ribbon | 54 | 0.48 | 1.83 |
 | Teardrop | 60 | 2.27 | 5.70 |
-| Over Paisley | 48 | 3.25 | 16.79 |
+| Over Paisley | 48 | 2.41 | 5.43 |
 | Under Paisley | 56 | 1.72 | 5.82 |
 
+Over Paisley uses x=353..1982 and the visible upper edge of the last
+stroke at y=395. The earlier midpoint estimate was y=409.
 Teardrop uses the inclusive width of 1632 pixels from x=346 to 1977.
 Ribbon uses the leading edge of the final enlarged pixel at x=1894.
 The least-squares fit here minimizes squared error. The C++ screenshot
