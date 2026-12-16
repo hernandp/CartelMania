@@ -1,0 +1,101 @@
+#include "stdafx.h"
+#include "Geometry.h"
+
+using namespace Gdiplus;
+
+static void Require(bool ok, const char* message)
+{
+	if (!ok)
+		throw std::runtime_error(message);
+}
+
+static void CheckRightPennant(const ShapeFunc& shape)
+{
+	// Offset, non-square source bounds expose normalization mistakes.
+	std::vector<PointF> grid;
+	for (int i = 0; i <= 100; ++i)
+		for (int j = 0; j <= 4; ++j)
+			grid.emplace_back(17.f + 2*i, 23.f + 20*j);
+
+	GraphicsPath source;
+	Require(source.AddLines(grid.data(), int(grid.size())) == Ok, "Grid creation failed");
+	std::unique_ptr<GraphicsPath> result(ShapePath(source, shape, RectF()));
+	PathData data;
+	Require(result->GetPathData(&data) == Ok && data.Count == int(grid.size()), "Grid topology changed");
+	RectF bounds;
+	Require(result->GetBounds(&bounds) == Ok && bounds.Height > 0, "Empty pennant");
+	for (int k = 0; k < data.Count; ++k)
+	{
+		const float x = (k / 5) / 100.f;
+		const float y = (k % 5) / 4.f;
+		const PointF p = data.Points[k];
+		// ShapePath returns local coordinates. ScaleToFit normalizes the output height.
+		Require(fabsf(p.X / 200.f - x) < 1e-5f, "Horizontal displacement");
+		const float actual = (p.Y - bounds.Y) / bounds.Height;
+		Require(fabsf(actual - (x/2 + y*(1-x))) < 1e-5f, "Incorrect Right Pennant taper");
+	}
+}
+
+static void Render(const ShapeFunc& shape, const wchar_t* filename)
+{
+	FontFamily font(L"Impact");
+	Require(font.GetLastStatus() == Ok, "Impact is required for the visual fixture");
+	StringFormat format;
+	format.SetFormatFlags(StringFormatFlagsNoWrap);
+	GraphicsPath letters, source;
+	Require(letters.AddString(L"Cartelmania", -1, &font, FontStyleRegular, 256, Point(0,0), &format) == Ok,
+		"Cannot construct text");
+	Require(letters.Flatten() == Ok, "Cannot flatten text");
+	SubdividePath(letters, source);
+	const RectF target(8, 8, 816, 355);
+	std::unique_ptr<GraphicsPath> path(ShapePath(source, shape, target));
+	RectF bounds;
+	Require(path->GetBounds(&bounds) == Ok && bounds.Width > 0 && bounds.Height > 0, "Empty text");
+	Matrix fit;
+	fit.Translate(target.X, target.Y);
+	fit.Scale(target.Width / bounds.Width, target.Height / bounds.Height);
+	fit.Translate(-bounds.X, -bounds.Y);
+	Require(path->Transform(&fit) == Ok, "Cannot fit text");
+	Bitmap bitmap(832, 371);
+	{
+		Graphics graphics(&bitmap);
+		graphics.Clear(Color::White);
+		graphics.SetSmoothingMode(SmoothingModeAntiAlias);
+		SolidBrush ink(Color::Black);
+		Require(graphics.FillPath(&ink, path.get()) == Ok, "Cannot render text");
+	}
+	CLSID png;
+	Require(SUCCEEDED(CLSIDFromString(L"{557CF406-1A04-11D3-9A73-0000F81EF32E}", &png))
+		&& bitmap.Save(filename, &png) == Ok, "Cannot save PNG");
+}
+
+int wmain(int argc, wchar_t** argv)
+{
+	GdiplusStartupInput input;
+	ULONG_PTR token;
+	if (GdiplusStartup(&token, &input, nullptr) != Ok)
+		return 1;
+	int status = 0;
+	try
+	{
+		ShapeTable table;
+		// The document loader resolves the English Shape attribute by name.
+		for (const auto name : { L"Rectangle", L"Right Pennant", L"Left Pennant",
+			L"Right Flag", L"Left Flag", L"Slash Up", L"Slash Down", L"Taper Up",
+			L"Taper Down", L"Taper Left", L"Taper Right", L"Arch Down", L"Arch Up",
+			L"Advancing Wave", L"Receding Wave", L"Ribbon" })
+			table.LookupName(name);
+		const auto& shape = table.LookupName(L"Right Pennant");
+		CheckRightPennant(shape);
+		if (argc == 2)
+			Render(shape, argv[1]);
+		puts("Right Pennant passed (505 points)");
+	}
+	catch (const std::exception& error)
+	{
+		fprintf(stderr, "%s\n", error.what());
+		status = 1;
+	}
+	GdiplusShutdown(token);
+	return status;
+}
