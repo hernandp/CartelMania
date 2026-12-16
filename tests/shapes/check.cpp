@@ -184,11 +184,7 @@ int wmain(int argc, wchar_t** argv)
 				"Taper Right differs from DOS edges");
 		}
 		const auto& archDown = table.LookupName(L"Arch Down");
-		CheckGrid(archDown, [](float x, float y) {
-			const float z = 2.f*x - 1.f;
-			const float drop = 0.235f * (1.f - 0.75f*z*z - 0.25f*z*z*z*z);
-			return (y + drop) / 1.235f;
-		}, "Incorrect Arch Down profile");
+		CheckDosEnvelope(archDown, 0xe836b56du, "Incorrect Arch Down profile");
 		// Baselines along the straight stems and the final a in arch-down.png.
 		for (const PointF& sample : { PointF(545, 716), PointF(568, 719), PointF(639, 728),
 			PointF(1088, 757), PointF(1159, 757), PointF(1255, 757), PointF(1375, 751),
@@ -197,7 +193,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(2226, 617) })
 		{
 			const float x = (sample.X - 106.f) / 2121.f;
-			const float baseline = 617.f + 596.f * archDown.bottomFunc(x);
+			const float baseline = 756.5f + 740.f * archDown.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Arch Down differs from DOS baseline");
 		}
 		const auto& archUp = table.LookupName(L"Arch Up");

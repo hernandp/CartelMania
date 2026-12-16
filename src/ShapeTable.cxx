@@ -67,8 +67,8 @@ void ShapeTable::Init()
 		const float u = z*z;
 		return u * (0.75f + 0.25f*u);
 	};
-	const auto archDown = [edgeCurve](float x) { return 0.235f * (1.0f - edgeCurve(x)); };
-	m_table.push_back(std::make_pair(L"Arch Down", ShapeFunc(archDown, archDown)));
+	m_table.push_back(std::make_pair(L"Arch Down", MakeParallelEnvelope(
+		{ 0, 64, 4096, 192, 4096, 0 })));
 
 	m_table.push_back(std::make_pair(L"Arch Up", MakeParallelEnvelope(
 		{ 4096, 64, 0, 192, 0, 4096 })));
