@@ -97,8 +97,8 @@ void ShapeTable::Init()
 		[taperLeftInset](float x) { return 1.0f - taperLeftInset(x); })));
 
 	m_table.push_back(std::make_pair(L"Taper Right", ShapeFunc(
-		[](float x) { return sqrtf(x); },
-		[](float x) { return x*x; })));
+		[taperLeftInset](float x) { return taperLeftInset(1.0f - x); },
+		[taperLeftInset](float x) { return 1.0f - taperLeftInset(1.0f - x); })));
 
 	m_table.push_back(std::make_pair(L"Arch Down", ShapeFunc(
 		[](float x) { return sinf(PI * x); },

@@ -153,7 +153,24 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(top - sample.top) <= 5.f && fabsf(bottom - sample.bottom) <= 5.f,
 				"Taper Left differs from DOS edges");
 		}
-		Require(argc <= 10, "Expected up to nine PNG paths (see tests/shapes/README.md)");
+		const auto& taperRight = table.LookupName(L"Taper Right");
+		CheckGrid(taperRight, [](float x, float y) {
+			const float curve = powf(1.f - x, 4.f) * (1.f - 1.2f*x + 2.f*x*x);
+			return 0.5f + (y - 0.5f) * (0.385f + 0.615f * curve);
+		}, "Incorrect Taper Right curve");
+		const EdgeSample rightEdges[] = {
+			{600, 87, 705}, {1120, 240, 549}, {1165, 242, 546},
+			{1637, 257, 532}, {1677, 257, 532}
+		};
+		for (const auto& sample : rightEdges)
+		{
+			const float x = (sample.x - 531.f) / 1275.f;
+			const float top = 31.f + 364.f * taperRight.topFunc(x);
+			const float bottom = 395.f + 364.f * taperRight.bottomFunc(x);
+			Require(fabsf(top - sample.top) <= 5.f && fabsf(bottom - sample.bottom) <= 5.f,
+				"Taper Right differs from DOS edges");
+		}
+		Require(argc <= 11, "Expected up to ten PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -170,9 +187,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(taperUp, argv[7]);
 		if (argc >= 9)
 			Render(taperDown, argv[8]);
-		if (argc == 10)
+		if (argc >= 10)
 			Render(taperLeft, argv[9], 712);
-		puts("Both pennants, both flags, both slashes and Taper Up/Down/Left passed (505 points each)");
+		if (argc == 11)
+			Render(taperRight, argv[10], 725);
+		puts("Both pennants, both flags, both slashes and all four tapers passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
