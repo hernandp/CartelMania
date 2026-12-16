@@ -209,14 +209,7 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Arch Up differs from DOS baseline");
 		}
 		const auto& advancingWave = table.LookupName(L"Advancing Wave");
-		const auto waveProfile = [](float x, float y) {
-			// On the 101-column grid the extrema occur at 18% and 82%.
-			const float amplitude = 53.437065f;
-			const float z = 1.f - 2.f*x;
-			const float offset = (z - z*z*z) * (128.f + 80.f * powf(z, 4.f));
-			return (627.f*y + amplitude + offset) / (627.f + 2.f*amplitude);
-		};
-		CheckGrid(advancingWave, waveProfile, "Incorrect Advancing Wave profile");
+		CheckDosEnvelope(advancingWave, 0x36838df9u, "Incorrect Advancing Wave profile");
 		for (const PointF& sample : { PointF(453, 758), PointF(522, 758), PointF(548, 755),
 			PointF(620, 752), PointF(1095, 711), PointF(1167, 706), PointF(1200, 700),
 			PointF(1270, 694), PointF(1324, 688), PointF(1398, 679), PointF(1452, 673),
@@ -225,7 +218,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(2294, 703) })
 		{
 			const float x = (sample.X - 60.f) / 2234.f;
-			const float baseline = 704.f + 627.f * advancingWave.bottomFunc(x);
+			const float baseline = 757.f + 745.f * advancingWave.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Advancing Wave differs from DOS baseline");
 		}
 		const auto& recedingWave = table.LookupName(L"Receding Wave");

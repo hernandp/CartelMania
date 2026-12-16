@@ -73,13 +73,8 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Arch Up", MakeParallelEnvelope(
 		{ 4096, 64, 0, 192, 0, 4096 })));
 
-	// Fit the DOS wave in units of the 627-pixel reference letter height.
-	const auto advancingWave = [](float x) {
-		const float z = 1.0f - 2.0f*x;
-		const float z2 = z*z;
-		return z * (1.0f - z2) * (128.0f + 80.0f*z2*z2) / 627.0f;
-	};
-	m_table.push_back(std::make_pair(L"Advancing Wave", ShapeFunc(advancingWave, advancingWave)));
+	m_table.push_back(std::make_pair(L"Advancing Wave", MakeParallelEnvelope(
+		{ 4096, 64, 8192, 192, 0, 4096 })));
 
 	m_table.push_back(std::make_pair(L"Receding Wave", MakeParallelEnvelope(
 		{ 4096, 64, 0, 192, 8192, 4096 })));
