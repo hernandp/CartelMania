@@ -202,4 +202,10 @@ void ShapeTable::Init()
 			const float z = 2.0f*x - 1.0f;
 			return overPaisleyEdge(x, -629 + z*(1082 + z*(-279 + z*(188 + z*(-7 + 243*z))))) - 1.0f;
 		})));
+
+	// Rotate the Over Paisley envelope by 180 degrees, keeping glyphs upright.
+	const auto& overPaisley = LookupName(L"Over Paisley");
+	m_table.push_back(std::make_pair(L"Under Paisley", ShapeFunc(
+		[bottom = overPaisley.bottomFunc](float x) { return -bottom(1.0f - x); },
+		[top = overPaisley.topFunc](float x) { return -top(1.0f - x); })));
 }
