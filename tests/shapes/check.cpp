@@ -203,7 +203,26 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 760.f + 596.f * archUp.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Arch Up differs from DOS baseline");
 		}
-		Require(argc <= 13, "Expected up to twelve PNG paths (see tests/shapes/README.md)");
+		const auto& advancingWave = table.LookupName(L"Advancing Wave");
+		CheckGrid(advancingWave, [](float x, float y) {
+			// On the 101-column grid the extrema occur at 18% and 82%.
+			const float amplitude = 53.437065f;
+			const float z = 1.f - 2.f*x;
+			const float offset = (z - z*z*z) * (128.f + 80.f * powf(z, 4.f));
+			return (627.f*y + amplitude + offset) / (627.f + 2.f*amplitude);
+		}, "Incorrect Advancing Wave profile");
+		for (const PointF& sample : { PointF(453, 758), PointF(522, 758), PointF(548, 755),
+			PointF(620, 752), PointF(1095, 711), PointF(1167, 706), PointF(1200, 700),
+			PointF(1270, 694), PointF(1324, 688), PointF(1398, 679), PointF(1452, 673),
+			PointF(1520, 667), PointF(1738, 653), PointF(1762, 653), PointF(1836, 650),
+			PointF(1901, 650), PointF(1974, 650), PointF(1997, 653), PointF(2072, 659),
+			PointF(2294, 703) })
+		{
+			const float x = (sample.X - 60.f) / 2234.f;
+			const float baseline = 704.f + 627.f * advancingWave.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.f, "Advancing Wave differs from DOS baseline");
+		}
+		Require(argc <= 14, "Expected up to thirteen PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -226,9 +245,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(taperRight, argv[10], 725);
 		if (argc >= 12)
 			Render(archDown, argv[11], 1072);
-		if (argc == 13)
+		if (argc >= 13)
 			Render(archUp, argv[12], 1028);
-		puts("Pennants, flags, slashes, tapers and both arches passed (505 points each)");
+		if (argc == 14)
+			Render(advancingWave, argv[13], 1070);
+		puts("Pennants, flags, slashes, tapers, arches and Advancing Wave passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{

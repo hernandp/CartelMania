@@ -1,14 +1,14 @@
-# Pennant, flag, slash, taper and arch verification
+# Pennant, flag, slash, taper, arch and Advancing Wave verification
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All twelve shapes are always tested.
+Trailing filenames are optional. All thirteen shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
 It resolves all 16 original XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
@@ -72,11 +72,17 @@ The baseline rises from y=758 near the right edge to y=621 near the center.
 The fitted curve uses y=760 at the ends and y=620 at the center. The test
 checks 16 independent Arch Up samples with the same three-pixel tolerance.
 
+Advancing Wave spans x=60..2294 in the DOS reference. The baseline
+swings from y=758 to y=650 around y=704. The i spans y=26..653 at
+x=1997, giving a reference height of 627 pixels. The fitted curve
+displaces both edges equally and crosses the neutral line at the ends
+and midpoint. The test checks 20 baseline samples within three pixels.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
 Taper Left (712 by 355), Taper Right (725 by 355), Arch Down
-(1072 by 355) and Arch Up (1028 by 355), matching their
+(1072 by 355), Arch Up (1028 by 355) and Advancing Wave (1070 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
@@ -106,6 +112,9 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
       height and vertical strokes retain their height.
 - [ ] Repeat with Arch Up. Check that the center rises by the same amount,
       both ends stay level with each other and the middle letters are unclipped.
+- [ ] Compare Advancing Wave with the DOS reference using Cartelmania.
+      With repeated Hs, check for a shallow dip near 18% of the width,
+      a crest near 82%, level ends and equal stem heights.
 - [ ] Check Solid, outline and shadow rendering in the editor and print preview.
 - [ ] Open an existing document for each shape, save a copy and reopen it.
       Verify selection, appearance and the exact English XML name (e.g. `Shape="Right Flag"`).
