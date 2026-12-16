@@ -53,12 +53,7 @@ void ShapeTable::Init()
 		flat, MakeBezierEdge({ 16384, 48, 8192, 128, 8192, 8192 }, false))));
 
 	m_table.push_back(std::make_pair(L"Taper Down", ShapeFunc(
-		[](float x) { return 0.0f; },
-		[](float x) {
-			// Mirror the Taper Up baseline so the drop is steepest at the right.
-			const float t = 1.0f - x;
-			return x*x*x*x * (1.0f - 1.2f*t + 2.0f*t*t);
-		})));
+		flat, MakeBezierEdge({ 8192, 128, 8192, 208, 8192, 16384 }, false))));
 
 	// The DOS left edge retains about 38.5% of full height, centered vertically.
 	const auto taperLeftInset = [](float x) {

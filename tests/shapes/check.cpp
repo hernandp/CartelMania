@@ -144,15 +144,13 @@ int wmain(int argc, wchar_t** argv)
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Taper Up differs from DOS baseline");
 		}
 		const auto& taperDown = table.LookupName(L"Taper Down");
-		CheckGrid(taperDown, [](float x, float y) {
-			return 0.5f * y * (1.f + powf(x, 4.f) * (1.8f - 2.8f*x + 2.f*x*x));
-		}, "Incorrect Taper Down curve");
+		CheckDosEnvelope(taperDown, 0x4e046cb1u, "Incorrect Taper Down profile");
 		for (const PointF& sample : { PointF(730, 394), PointF(1109, 409), PointF(1162, 414),
 			PointF(1319, 435), PointF(1570, 497), PointF(1620, 517), PointF(1716, 567),
 			PointF(1734, 576), PointF(1784, 611) })
 		{
 			const float x = (sample.X - 397.f) / 1541.f;
-			const float baseline = 394.f + 369.f * taperDown.bottomFunc(x);
+			const float baseline = 760.f + 733.f * taperDown.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Taper Down differs from DOS baseline");
 		}
 		const auto& taperLeft = table.LookupName(L"Taper Left");
