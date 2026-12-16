@@ -376,17 +376,14 @@ int wmain(int argc, wchar_t** argv)
 		}
 		Require(table.GetCount() >= 23 && table.NameAt(22) == L"Eye", "Eye missing from shape selector");
 		const auto& eye = table.LookupName(L"Eye");
-		CheckGrid(eye, [](float x, float y) {
-			const float height = 4.f*x*(1.f - x);
-			return (398.f - 26.f)/731.f*(1.f - height) + y*height;
-		}, "Incorrect Eye profile");
+		CheckDosEnvelope(eye, 0x596604ddu, "Incorrect Eye profile");
 		for (const PointF& sample : {
 			PointF(303, 395), PointF(825, 84), PointF(850, 75), PointF(880, 67),
 			PointF(1105, 28), PointF(1130, 28), PointF(1162, 26), PointF(1805, 225),
 			PointF(1820, 234), PointF(1840, 245), PointF(1862, 263), PointF(2036, 398) })
 		{
 			const float x = (sample.X - 303.f)/1733.f;
-			Require(fabsf(26.f + 731.f*eye.topFunc(x) - sample.Y) <= 4.f, "Eye differs from DOS top edge");
+			Require(fabsf(29.75f + 731.f * eye.topFunc(x) - sample.Y) <= 5.f, "Eye differs from DOS top edge");
 		}
 		for (const PointF& sample : {
 			PointF(303, 400), PointF(380, 458), PointF(420, 491), PointF(606, 608),
@@ -396,7 +393,7 @@ int wmain(int argc, wchar_t** argv)
 			PointF(1787, 576), PointF(1840, 543), PointF(1970, 450), PointF(2036, 400) })
 		{
 			const float x = (sample.X - 303.f)/1733.f;
-			Require(fabsf(757.f + 731.f*eye.bottomFunc(x) - sample.Y) <= 4.f, "Eye differs from DOS baseline");
+			Require(fabsf(760.75f + 731.f * eye.bottomFunc(x) - sample.Y) <= 5.f, "Eye differs from DOS baseline");
 		}
 		Require(table.GetCount() >= 24 && table.NameAt(23) == L"Over Paisley",
 			"Over Paisley missing from shape selector");

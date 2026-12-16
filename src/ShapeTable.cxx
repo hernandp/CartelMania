@@ -96,14 +96,8 @@ void ShapeTable::Init()
 	m_table.push_back(std::make_pair(L"Double Convex", MakeReflectedEnvelope(
 		{ 4096, 64, 0, 192, 0, 4096 })));
 
-	// The DOS tips meet at y=398 between the center edges at y=26 and y=757.
-	const auto eyeInset = [](float x) {
-		const float z = 2.0f*x - 1.0f;
-		return z*z;
-	};
-	m_table.push_back(std::make_pair(L"Eye", ShapeFunc(
-		[eyeInset](float x) { return (372.0f / 731.0f) * eyeInset(x); },
-		[eyeInset](float x) { return (-359.0f / 731.0f) * eyeInset(x); })));
+	m_table.push_back(std::make_pair(L"Eye", MakeReflectedEnvelope(
+		{ 10920, 85, 0, 171, 0, 10920 })));
 
 	m_table.push_back(std::make_pair(L"Over Paisley", MakeBezierEnvelope(
 		{ 20165, 63, 0, 255, 0, 11974 },
