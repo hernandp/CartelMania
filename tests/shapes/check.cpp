@@ -502,7 +502,46 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 788.f - 769.f + 400.f*underPaisley.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 7.f, "Under Paisley differs from DOS baseline");
 		}
-		Require(argc <= 26, "Expected up to 25 PNG paths (see tests/shapes/README.md)");
+		Require(table.GetCount() >= 26 && table.NameAt(25) == L"Teardrop",
+			"Teardrop missing from shape selector");
+		const auto& teardrop = table.LookupName(L"Teardrop");
+		CheckGrid(teardrop, [](float x, float y) {
+			const double z = 2.0*x - 1.0;
+			const double z2 = z*z;
+			const double radius = x*x*sqrt(1.0 - x) * (1068 + 267*z2 - 217*z2*z2
+				+ z*(149 - 277*z2 + 738*z2*z2));
+			// Maximum lower radius on the 1% grid, before fitting.
+			return float((1.035 + (2.035*y - 1.035)*radius/358.309368) / 2.035);
+		}, "Incorrect Teardrop profile");
+		for (const PointF& sample : {
+			PointF(346, 395), PointF(380, 392), PointF(425, 392), PointF(460, 386),
+			PointF(495, 386), PointF(520, 386), PointF(837, 313), PointF(864, 304),
+			PointF(890, 295), PointF(1099, 219), PointF(1125, 210), PointF(1156, 201),
+			PointF(1762, 25), PointF(1790, 28), PointF(1815, 34) })
+		{
+			const float x = (sample.X - 346.f)/1631.f;
+			const float top = 24.f + 730.f*teardrop.topFunc(x);
+			Require(fabsf(top - sample.Y) <= 6.f, "Teardrop differs from DOS top edge");
+		}
+		for (const PointF& sample : {
+			PointF(346, 397), PointF(380, 397), PointF(425, 400), PointF(460, 403),
+			PointF(495, 403), PointF(520, 403), PointF(550, 408), PointF(600, 420),
+			PointF(650, 426), PointF(685, 435), PointF(705, 441), PointF(730, 447),
+			PointF(756, 452), PointF(890, 488), PointF(924, 502), PointF(1040, 537),
+			PointF(1099, 564), PointF(1125, 573), PointF(1156, 581), PointF(1178, 590),
+			PointF(1200, 599), PointF(1230, 611), PointF(1269, 625), PointF(1300, 637),
+			PointF(1321, 646), PointF(1361, 661), PointF(1390, 669), PointF(1415, 678),
+			PointF(1520, 713), PointF(1550, 722), PointF(1572, 728), PointF(1587, 734),
+			PointF(1610, 740), PointF(1642, 746), PointF(1691, 751), PointF(1710, 754),
+			PointF(1744, 754), PointF(1762, 751), PointF(1790, 749), PointF(1815, 743),
+			PointF(1880, 716), PointF(1920, 661), PointF(1940, 628), PointF(1960, 564),
+			PointF(1970, 514) })
+		{
+			const float x = (sample.X - 346.f)/1631.f;
+			const float baseline = 754.f + 730.f*teardrop.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 9.f, "Teardrop differs from DOS baseline");
+		}
+		Require(argc <= 27, "Expected up to 26 PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -551,9 +590,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(eye, argv[23], 841);
 		if (argc >= 25)
 			Render(overPaisley, argv[24], 822);
-		if (argc == 26)
+		if (argc >= 26)
 			Render(underPaisley, argv[25], 787);
-		puts("All 25 shapes passed (505 points each)");
+		if (argc == 27)
+			Render(teardrop, argv[26], 793);
+		puts("All 26 shapes passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
