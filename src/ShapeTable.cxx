@@ -121,8 +121,13 @@ void ShapeTable::Init()
 	const auto recedingWave = [advancingWave](float x) { return -advancingWave(x); };
 	m_table.push_back(std::make_pair(L"Receding Wave", ShapeFunc(recedingWave, recedingWave)));
 
+	// Fit the DOS centerline and widen each edge by 35 pixels at the ends.
+	const auto ribbonEdge = [](float x, float flare) {
+		const float z = 2.0f*x - 1.0f;
+		return z * (39.0f + z * (flare - 180.0f*z)) / 387.0f;
+	};
 	m_table.push_back(std::make_pair(L"Ribbon", ShapeFunc(
-		[](float x) { return (x <= 0.5f) ? -sinf(PI * x) : sinf(PI * x) - 2.0f; },
-		[](float x) { return (x <= 0.5f) ? -sinf(PI * x) : sinf(PI * x) - 2.0f; })));
+		[ribbonEdge](float x) { return ribbonEdge(x, -35.0f); },
+		[ribbonEdge](float x) { return ribbonEdge(x, 35.0f); })));
 
 }

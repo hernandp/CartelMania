@@ -1,14 +1,14 @@
-# Pennant, flag, slash, taper, arch and wave verification
+# Pennant, flag, slash, taper, arch, wave and Ribbon verification
 
 From the repository root in a Visual Studio Native Tools command prompt
 with ATL installed, run the following once for x64 and once for x86.
 
 ```bat
-tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png
+tests\shapes\check.cmd obj\shapes\right-pennant.png obj\shapes\left-pennant.png obj\shapes\right-flag.png obj\shapes\left-flag.png obj\shapes\slash-up.png obj\shapes\slash-down.png obj\shapes\taper-up.png obj\shapes\taper-down.png obj\shapes\taper-left.png obj\shapes\taper-right.png obj\shapes\arch-down.png obj\shapes\arch-up.png obj\shapes\advancing-wave.png obj\shapes\receding-wave.png obj\shapes\ribbon.png
 ```
 
 Omit PNG arguments for geometry checks without a font dependency.
-Trailing filenames are optional. All fourteen shapes are always tested.
+Trailing filenames are optional. All fifteen shapes are always tested.
 The executable uses the production shape table and GDI+ path transformation.
 It resolves all 16 original XML identifiers and checks five heights at
 101 horizontal positions on an offset grid. After fitting, the expected
@@ -82,12 +82,17 @@ Receding Wave reverses the vertical displacement. Its DOS reference
 spans x=49..2283 with a crest at y=650 and a dip at y=758. The test
 checks 20 independent baseline samples within three pixels.
 
+Ribbon spans x=430..1897 in the DOS reference. The fitted centerline
+rises from left to right with a shallow dip in the middle. The vertical
+span grows from 387 pixels at the center to 457 at either end. The test
+checks nine upper-edge and 27 baseline samples within three pixels.
+
 For visual comparisons, run the command before and after a change using
 different output filenames on the same machine. The fixture uses Impact,
 256-unit text and black fill. The fitted area is 816 by 355 except for
 Taper Left (712 by 355), Taper Right (725 by 355), Arch Down
 (1072 by 355), Arch Up (1028 by 355), Advancing Wave (1070 by 355)
-and Receding Wave (1091 by 355), matching their
+Receding Wave (1091 by 355) and Ribbon (875 by 355), matching their
 DOS text proportions. It reproduces the solid path fit without launching
 the editor. Compare the taper and tip
 against the corresponding local DOS reference under `docs/dos-shapes/`.
@@ -122,6 +127,9 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
       a crest near 82%, level ends and equal stem heights.
 - [ ] Repeat with Receding Wave. Check for a crest near 18% and a dip
       near 82%, with both ends aligned at the same height as the midpoint.
+- [ ] Compare Ribbon with the DOS reference using Cartelmania. With repeated
+      Hs, check for taller letters at both ends, a slight dip across the
+      middle and a smooth rise toward the right without clipping.
 - [ ] Check Solid, outline and shadow rendering in the editor and print preview.
 - [ ] Open an existing document for each shape, save a copy and reopen it.
       Verify selection, appearance and the exact English XML name (e.g. `Shape="Right Flag"`).

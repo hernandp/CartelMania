@@ -238,7 +238,34 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 704.f + 627.f * recedingWave.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Receding Wave differs from DOS baseline");
 		}
-		Require(argc <= 15, "Expected up to fourteen PNG paths (see tests/shapes/README.md)");
+		const auto& ribbon = table.LookupName(L"Ribbon");
+		CheckGrid(ribbon, [](float x, float y) {
+			const float z = 2.f*x - 1.f;
+			const float center = 369.5f + 39.f*z - 180.f*z*z*z;
+			const float height = 387.f + 70.f*z*z;
+			return (center + (y - 0.5f)*height) / 739.f;
+		}, "Incorrect Ribbon profile");
+		for (const PointF& sample : { PointF(874, 197), PointF(900, 194), PointF(918, 194), PointF(1109, 203),
+			PointF(1130, 203), PointF(1158, 203), PointF(1700, 144), PointF(1722, 135),
+			PointF(1750, 123) })
+		{
+			const float x = (sample.X - 430.f) / 1467.f;
+			const float top = 205.f + 387.f * ribbon.topFunc(x);
+			Require(fabsf(top - sample.Y) <= 3.f, "Ribbon differs from DOS top edge");
+		}
+		for (const PointF& sample : { PointF(700, 627), PointF(734, 618), PointF(750, 612), PointF(780, 606),
+			PointF(798, 603), PointF(948, 588), PointF(1109, 591), PointF(1130, 591),
+			PointF(1158, 591), PointF(1177, 594), PointF(1226, 597), PointF(1260, 597),
+			PointF(1308, 600), PointF(1343, 600), PointF(1390, 603), PointF(1490, 600),
+			PointF(1532, 597), PointF(1548, 597), PointF(1596, 591), PointF(1640, 583),
+			PointF(1686, 574), PointF(1700, 568), PointF(1722, 562), PointF(1750, 556),
+			PointF(1850, 512), PointF(1870, 500), PointF(1896, 486) })
+		{
+			const float x = (sample.X - 430.f) / 1467.f;
+			const float baseline = 592.f + 387.f * ribbon.bottomFunc(x);
+			Require(fabsf(baseline - sample.Y) <= 3.f, "Ribbon differs from DOS baseline");
+		}
+		Require(argc <= 16, "Expected up to fifteen PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -265,9 +292,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(archUp, argv[12], 1028);
 		if (argc >= 14)
 			Render(advancingWave, argv[13], 1070);
-		if (argc == 15)
+		if (argc >= 15)
 			Render(recedingWave, argv[14], 1091);
-		puts("Pennants, flags, slashes, tapers, arches and both waves passed (505 points each)");
+		if (argc == 16)
+			Render(ribbon, argv[15], 875);
+		puts("Pennants, flags, slashes, tapers, arches, waves and Ribbon passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
