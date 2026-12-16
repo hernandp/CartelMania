@@ -297,7 +297,23 @@ int wmain(int argc, wchar_t** argv)
 			const float baseline = 483.f + 456.f * concaveUp.bottomFunc(x);
 			Require(fabsf(baseline - sample.Y) <= 3.f, "Concave Up differs from DOS baseline");
 		}
-		Require(argc <= 18, "Expected up to seventeen PNG paths (see tests/shapes/README.md)");
+		Require(table.GetCount() >= 18 && table.NameAt(17) == L"Concave Down",
+			"Concave Down missing from shape selector");
+		const auto& concaveDown = table.LookupName(L"Concave Down");
+		CheckGrid(concaveDown, [](float x, float y) {
+			const float u = 4.f*x*(1.f - x);
+			return y + (1.f - y) * (272.f / 728.f) * u * (1.25f - 0.25f*u);
+		}, "Incorrect Concave Down profile");
+		for (const PointF& sample : { PointF(786, 266), PointF(800, 269), PointF(828, 275),
+			PointF(847, 278), PointF(1097, 301), PointF(1120, 301), PointF(1144, 301),
+			PointF(1161, 304), PointF(1876, 169), PointF(1890, 163), PointF(1910, 157),
+			PointF(1925, 152), PointF(1940, 143) })
+		{
+			const float x = (sample.X - 205.f) / 1927.f;
+			const float cap = 301.5f + 456.f * concaveDown.topFunc(x);
+			Require(fabsf(cap - sample.Y) <= 3.f, "Concave Down differs from DOS top edge");
+		}
+		Require(argc <= 19, "Expected up to eighteen PNG paths (see tests/shapes/README.md)");
 		if (argc >= 2)
 			Render(right, argv[1]);
 		if (argc >= 3)
@@ -330,9 +346,11 @@ int wmain(int argc, wchar_t** argv)
 			Render(ribbon, argv[15], 875);
 		if (argc >= 17)
 			Render(rectangle, argv[16], 1247);
-		if (argc == 18)
+		if (argc >= 18)
 			Render(concaveUp, argv[17], 939);
-		puts("All 16 original shapes and Concave Up passed (505 points each)");
+		if (argc == 19)
+			Render(concaveDown, argv[18], 1015);
+		puts("All 16 original shapes and both concave shapes passed (505 points each)");
 	}
 	catch (const std::exception& error)
 	{
