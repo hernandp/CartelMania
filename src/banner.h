@@ -136,7 +136,7 @@ public:
 	
 private:
 	void			SerializeBannerLine(pugi::xml_node & root, const std::wstring name, const BannerLine & bannerLine) const;
-	void			DeserializeBannerLine(pugi::xml_node &root, const std::wstring nodeName, BannerLine& bannerLine);
+	bool			DeserializeBannerLine(pugi::xml_node &root, const std::wstring nodeName, BannerLine& bannerLine);
 
 	BannerLayout								m_layout;
 	int											m_pageCountXAxis;

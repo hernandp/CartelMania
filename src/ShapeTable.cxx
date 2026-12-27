@@ -20,17 +20,9 @@
 #include "stdafx.h"
 #include "ShapeTable.h"
 #include "debug.h"
+#include "Geometry.h"
 
 using namespace std;
-#define PI 3.14159265358979323846f
-
-// Base function catalog
-//
-// (sin(2*PI*x)+1) / 2        Wave
-// sin(PI*x)			      Arch
-// (x)                        Linear
-// (1-x)					  Inverted Linear
-// 
 
 void ShapeTable::Init()
 {
@@ -42,68 +34,83 @@ void ShapeTable::Init()
 
 	dprintf(L"Initializing Shape Function Table...\n");
 
-	m_table.push_back(std::make_pair(L"Rectangle", ShapeFunc(
-		[](float x) { return 0.0f; }, 
-		[](float x) { return 1.0f; })));
+	const auto flat = [](float) { return 0.0f; };
+	m_table.push_back(std::make_pair(L"Rectangle", ShapeFunc(flat, flat)));
 
-	m_table.push_back(std::make_pair(L"Right Pennant", ShapeFunc(
-		[](float x) { return x; },
-		[](float x) { return 1.0f -x; })));
+	m_table.push_back(std::make_pair(L"Right Pennant", MakeLinearEnvelope(0.0f, 0.5f, true)));
 
-	m_table.push_back(std::make_pair(L"Left Pennant", ShapeFunc(
-		[](float x) { return 1.0f - x; },
-		[](float x) { return x; })));
+	m_table.push_back(std::make_pair(L"Left Pennant", MakeLinearEnvelope(0.5f, 0.0f, true)));
 
-	m_table.push_back(std::make_pair(L"Right Flag", ShapeFunc(
-		[](float x) { return x/1.5f; },
-		[](float x) { return 1.0f - x/1.5f; })));
+	m_table.push_back(std::make_pair(L"Right Flag", MakeLinearEnvelope(0.0f, 0.375f, true)));
 
-	m_table.push_back(std::make_pair(L"Left Flag", ShapeFunc(
-		[](float x) { return (2.0f/3.0f) - x/1.5f; },
-		[](float x) { return 1.0f - ((2.0f/3.0f) - x/1.5f); })));
+	m_table.push_back(std::make_pair(L"Left Flag", MakeLinearEnvelope(0.375f, 0.0f, true)));
 
-	m_table.push_back(std::make_pair(L"Slash Up", ShapeFunc(
-		[](float x) { return -x; },
-		[](float x) { return -x; })));
+	m_table.push_back(std::make_pair(L"Slash Up", MakeLinearEnvelope(0.375f, 0.0f, false)));
 
-	m_table.push_back(std::make_pair(L"Slash Down", ShapeFunc(
-		[](float x) { return x; },
-		[](float x) { return x; })));
+	m_table.push_back(std::make_pair(L"Slash Down", MakeLinearEnvelope(0.0f, 0.375f, false)));
 
 	m_table.push_back(std::make_pair(L"Taper Up", ShapeFunc(
-		[](float x) { return 0.0f; },
-		[](float x) { return 1-sqrtf(x); })));
+		flat, MakeBezierEdge({ 16384, 48, 8192, 128, 8192, 8192 }, false))));
 
 	m_table.push_back(std::make_pair(L"Taper Down", ShapeFunc(
-		[](float x) { return 0.0f; },
-		[](float x) { return x*x; })));
+		flat, MakeBezierEdge({ 8192, 128, 8192, 208, 8192, 16384 }, false))));
 
-	m_table.push_back(std::make_pair(L"Taper Left", ShapeFunc(
-		[](float x) { return 1.0f - x; },
-		[](float x) { return x; })));
+	m_table.push_back(std::make_pair(L"Taper Left", MakeReflectedEnvelope(
+		{ 5120, 128, 5120, 208, 5120, 0 })));
 
-	m_table.push_back(std::make_pair(L"Taper Right", ShapeFunc(
-		[](float x) { return sqrtf(x); },
-		[](float x) { return x*x; })));
+	m_table.push_back(std::make_pair(L"Taper Right", MakeReflectedEnvelope(
+		{ 0, 48, 5120, 128, 5120, 5120 })));
 
-	m_table.push_back(std::make_pair(L"Arch Down", ShapeFunc(
-		[](float x) { return sinf(PI * x); },
-		[](float x) { return sinf(PI * x); })));
+	m_table.push_back(std::make_pair(L"Arch Down", MakeParallelEnvelope(
+		{ 0, 64, 4096, 192, 4096, 0 })));
 
-	m_table.push_back(std::make_pair(L"Arch Up", ShapeFunc(
-		[](float x) { return -sinf(PI * x); },
-		[](float x) { return -sinf(PI * x); })));
+	m_table.push_back(std::make_pair(L"Arch Up", MakeParallelEnvelope(
+		{ 4096, 64, 0, 192, 0, 4096 })));
 
-	m_table.push_back(std::make_pair(L"Advancing Wave", ShapeFunc(
-		[](float x) { return (sinf(2 * PI * x) + 1.0f) / 2.0f; },
-		[](float x) { return (sinf(2 * PI * x) + 1.0f) / 2.0f; })));
+	m_table.push_back(std::make_pair(L"Advancing Wave", MakeParallelEnvelope(
+		{ 4096, 64, 8192, 192, 0, 4096 })));
 
-	m_table.push_back(std::make_pair(L"Receding Wave", ShapeFunc(
-		[](float x) { return 1.0f-(sinf(2 * PI * x) + 1.0f) / 2.0f; },
-		[](float x) { return 1.0f-(sinf(2 * PI * x) + 1.0f) / 2.0f; })));
+	m_table.push_back(std::make_pair(L"Receding Wave", MakeParallelEnvelope(
+		{ 4096, 64, 0, 192, 8192, 4096 })));
 
-	m_table.push_back(std::make_pair(L"Ribbon", ShapeFunc(
-		[](float x) { return (x <= 0.5f) ? -sinf(PI * x) : sinf(PI * x) - 2.0f; },
-		[](float x) { return (x <= 0.5f) ? -sinf(PI * x) : sinf(PI * x) - 2.0f; })));
+	// DOS Ribbon control points in y0, x1, y1, x2, y2, y3 order.
+	m_table.push_back(std::make_pair(L"Ribbon", MakeBezierEnvelope(
+		{ 6144, 80, 0, 176, 8192, 0 },
+		{ 16384, 80, 8192, 176, 16384, 10240 })));
 
+	m_table.push_back(std::make_pair(L"Concave Up", ShapeFunc(
+		flat, MakeBezierEdge({ 16384, 64, 8192, 192, 8192, 16384 }, false))));
+
+	m_table.push_back(std::make_pair(L"Concave Down", ShapeFunc(
+		MakeBezierEdge({ 0, 64, 8192, 192, 8192, 0 }, true), flat)));
+
+	m_table.push_back(std::make_pair(L"Convex Up", ShapeFunc(
+		MakeBezierEdge({ 8192, 64, 0, 192, 0, 8192 }, true), flat)));
+
+	m_table.push_back(std::make_pair(L"Convex Down", ShapeFunc(
+		flat, MakeBezierEdge({ 8192, 64, 16384, 192, 16384, 8192 }, false))));
+
+	m_table.push_back(std::make_pair(L"Double Concave", MakeReflectedEnvelope(
+		{ 0, 64, 6144, 192, 6144, 0 })));
+
+	m_table.push_back(std::make_pair(L"Double Convex", MakeReflectedEnvelope(
+		{ 4096, 64, 0, 192, 0, 4096 })));
+
+	m_table.push_back(std::make_pair(L"Eye", MakeReflectedEnvelope(
+		{ 10920, 85, 0, 171, 0, 10920 })));
+
+	m_table.push_back(std::make_pair(L"Over Paisley", MakeBezierEnvelope(
+		{ 20165, 63, 0, 255, 0, 11974 },
+		{ 20165, 82, 0, 255, 21741, 11974 })));
+
+	m_table.push_back(std::make_pair(L"Under Paisley", MakeBezierEnvelope(
+		{ 9767, 0, 0, 173, 21741, 1576 },
+		{ 9767, 0, 21741, 192, 21741, 1576 })));
+
+	m_table.push_back(std::make_pair(L"Teardrop", MakeReflectedEnvelope(
+		{ 18425, 129, 18425, 255, 0, 18425 })));
+
+	m_table.push_back(std::make_pair(L"Kinky Ribbon", MakeBezierEnvelope(
+		{ 6144, 176, 0, 80, 12288, 0 },
+		{ 16384, 176, 4096, 80, 16384, 10240 })));
 }

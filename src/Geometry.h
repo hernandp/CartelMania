@@ -70,6 +70,19 @@ void SubdivideLineAddTo(Gdiplus::REAL x0, Gdiplus::REAL y0, Gdiplus::REAL x1, Gd
 void SubdividePath(const Gdiplus::GraphicsPath& path, Gdiplus::GraphicsPath& newPath);
 // ---------------------------------------------------------------------------
 
+struct BezierEdge
+{
+	int y0, x1, y1, x2, y2, y3;
+};
+
+ShapeFn_T MakeBezierEdge(const BezierEdge& edge, bool upper);
+ShapeFunc MakeLinearEnvelope(float left, float right, bool reflected);
+ShapeFunc MakeReflectedEnvelope(const BezierEdge& edge);
+ShapeFunc MakeParallelEnvelope(const BezierEdge& edge);
+ShapeFunc MakeBezierEnvelope(const BezierEdge& top, const BezierEdge& bottom);
+
+// ---------------------------------------------------------------------------
+
 Gdiplus::GraphicsPath* ShapePath(const Gdiplus::GraphicsPath& path, const ShapeFunc& shapeFunc, const Gdiplus::RectF& lineRect);
 
 // ---------------------------------------------------------------------------
