@@ -347,7 +347,7 @@ void TextFxShadow::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRec
 
 //-----------------------------------------------------------------------------
 
-static void BuildLetterPath(BannerLine& line, GraphicsPath& source, REAL spacing, bool trace);
+static void BuildLetterPath(BannerLine& line, GraphicsPath& source, REAL spacing);
 
 TextFxBlock::TextFxBlock(BlockDirection blockDir, Style style) : m_blockDir(blockDir), m_style(style)
 {
@@ -458,7 +458,7 @@ void TextFxBlock::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect
 	fit.Height -= dy;
 	const REAL spacing = (min)(12 * unit / fit.Width, 0.4f / line.GetText().size());
 	GraphicsPath source;
-	BuildLetterPath(line, source, spacing, true);
+	BuildLetterPath(line, source, spacing);
 	if (!source.GetPointCount())
 		return;
 	auto path = unique_ptr<GraphicsPath>(ShapePath(source,
@@ -594,7 +594,7 @@ void TextFxPerspective::DrawLine(BannerLine& line, Graphics& gr, const RectF& li
 
 	GraphicsPath source;
 	const REAL spacing = (min)(height * (vanish ? 0.17f : 0.11f) / lineRect.Width, 0.4f / line.GetText().size());
-	BuildLetterPath(line, source, spacing, true);
+	BuildLetterPath(line, source, spacing);
 	if (!source.GetPointCount())
 		return;
 	auto path = unique_ptr<GraphicsPath>(ShapePath(source,
@@ -709,7 +709,7 @@ static void AddLetter(GraphicsPath& glyph, const wstring& text, size_t& i,
 }
 
 // Positive spacing is a fraction of the fitted width. Zero uses the DOS blend overlap.
-static void BuildLetterPath(BannerLine& line, GraphicsPath& source, REAL spacing, bool trace)
+static void BuildLetterPath(BannerLine& line, GraphicsPath& source, REAL spacing)
 {
 	const auto& text = line.GetText();
 	FontFamily family(line.GetFontName().c_str());
@@ -734,17 +734,12 @@ static void BuildLetterPath(BannerLine& line, GraphicsPath& source, REAL spacing
 		if (!glyph.GetPointCount())
 			continue;
 
-		LetterProfile profile;
-		if (trace)
-			profile = MeasureLetter(glyph);
+		const auto profile = MeasureLetter(glyph);
 		RectF bounds;
 		glyph.GetBounds(&bounds);
 		if (!first)
 		{
-			if (trace)
-			{
-				x = LetterOrigin(profile, right, bounds, x);
-			}
+			x = LetterOrigin(profile, right, bounds, x);
 			if (spacing > 0)
 				breaks.push_back(letters.GetPointCount());
 			else
@@ -791,7 +786,7 @@ static void BuildLetterPath(BannerLine& line, GraphicsPath& source, REAL spacing
 void TextFxBlend::DrawLine(BannerLine& line, Graphics& gr, const RectF& bannerRect)
 {
 	GraphicsPath source;
-	BuildLetterPath(line, source, 0, false);
+	BuildLetterPath(line, source, 0);
 	DrawFace(line, gr, bannerRect, source, true);
 }
 
@@ -814,7 +809,7 @@ void TextFx::DrawContours(BannerLine& line, Graphics& gr, const RectF& lineRect,
 	const REAL width = (traced ? 6 : 7) * unit;
 	const REAL spacing = mode == OutlineMode::Letters ? width + 2 * unit : (traced ? 2.0f : 1.5f) * unit;
 	GraphicsPath source;
-	BuildLetterPath(line, source, mode == OutlineMode::Blended ? 0 : spacing / (lineRect.Width - width), true);
+	BuildLetterPath(line, source, mode == OutlineMode::Blended ? 0 : spacing / (lineRect.Width - width));
 	if (!source.GetPointCount())
 		return;
 
@@ -851,7 +846,7 @@ void TextFxVibes::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect
 	const REAL unit = (min)(lineRect.Height / 180, lineRect.Width / (60 * line.GetText().size()));
 	const REAL width = 26 * unit;
 	GraphicsPath source;
-	BuildLetterPath(line, source, 30 * unit / (lineRect.Width - width), true);
+	BuildLetterPath(line, source, 30 * unit / (lineRect.Width - width));
 	if (!source.GetPointCount())
 		return;
 

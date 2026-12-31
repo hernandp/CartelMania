@@ -17,6 +17,12 @@
   Migrated blocks retain their direction and all six shade colors.
   Plain continues to use the saved name `Solid`.
 
+### Fixed
+
+- Saving and reopening a banner preserves bold separately for each line.
+- Blended now joins diagonal and overhanging letter pairs such as AV and
+  To while keeping spaces between words.
+
 ## 0.6 — Unreleased
 
 ### Added

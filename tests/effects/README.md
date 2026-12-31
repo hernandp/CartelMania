@@ -53,6 +53,12 @@ The picker check creates a hidden Effect window, captures picker.png and
 checks all 34 DOS labels, positions and renderer mappings. The registry
 and picker both contain exactly 34 entries.
 
+The font weight test swaps bold and regular between lines in both file
+versions and checks that older files without a Bold attribute load as
+regular. The blended-pairs.png fixture uses Arial regular and bold.
+It counts connected face regions in AV WA TA To. Each pair should form
+one region, with four separate words overall.
+
 ## Version 1 migration
 
 The four version1-*.cmania fixtures were saved by the previous renderers.
@@ -66,6 +72,12 @@ Version 2 files require this loader. Keep the original if it is still
 needed in an older release.
 
 ## Manual checks
+
+- Set one line to bold and the other to regular. Save and reopen, check
+  both Bold controls and compare the preview. Swap the weights and repeat.
+- Apply Blended to AV WA TA To. Check that diagonal strokes touch without
+  inner seams, that spaces remain open and that switching to Plain restores
+  normal letter spacing. Compare both weights in print preview.
 
 - Compare ACCORDION and Balloon at 26.5 and 29.5 seconds in the DOS clip.
   Check that each letter follows its panel slope. Look for alternating

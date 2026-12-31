@@ -346,7 +346,10 @@ void Banner::SerializeBannerLine(pugi::xml_node &root, const std::wstring nodeNa
 {
 	auto lineNode = root.append_child(nodeName.c_str());
 	lineNode.append_child(L"Text").append_child(pugi::node_pcdata).set_value(bannerLine.GetText().c_str());
-	lineNode.append_child(L"Font").append_child(pugi::node_pcdata).set_value(bannerLine.GetFontName().c_str());
+	auto font = lineNode.append_child(L"Font");
+	font.append_child(pugi::node_pcdata).set_value(bannerLine.GetFontName().c_str());
+	if (bannerLine.IsFontStyleBold())
+		font.append_attribute(L"Bold").set_value(true);
 	lineNode.append_attribute(L"Shape").set_value(bannerLine.GetShapeName().c_str());
 	auto fxNode = lineNode.append_child(L"Effect");
 	fxNode.append_attribute(L"Name").set_value(bannerLine.GetTextFxName().c_str());
@@ -378,11 +381,11 @@ bool Banner::DeserializeBannerLine(pugi::xml_node &root, const std::wstring node
 
 	auto shape = lineNode.attribute(L"Shape");
 	auto text = lineNode.child(L"Text").text();
-	auto font = lineNode.child(L"Font").text();
+	auto font = lineNode.child(L"Font");
 	auto effectNode = lineNode.child(L"Effect");
 	auto effectName = effectNode.attribute(L"Name");
 
-	if (shape.empty() || text.empty() || font.empty() || effectNode.empty() || effectName.empty())
+	if (shape.empty() || text.empty() || font.text().empty() || effectNode.empty() || effectName.empty())
 		return false;
 
 	try
@@ -410,7 +413,8 @@ bool Banner::DeserializeBannerLine(pugi::xml_node &root, const std::wstring node
 	}
 
 	bannerLine.SetText(text.get());
-	bannerLine.SetFontName(font.get());
+	bannerLine.SetFontName(font.text().get());
+	bannerLine.SetFontStyleBold(font.attribute(L"Bold").as_bool(false));
 	bannerLine.SetShapeName(shape.value());
 
 	for (auto& fxNode : effectNode.children(L"ColorProperty"))

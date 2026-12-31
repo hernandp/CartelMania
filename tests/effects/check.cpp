@@ -690,6 +690,97 @@ bool CheckMigration(const CLSID& png)
 	return output.Save(L"obj/effects/migrated.png", &png) == Ok;
 }
 
+bool CheckFontWeight()
+{
+	const wchar_t* file = L"obj/effects/weight.cmania";
+	ptrdiff_t error = 0;
+	Banner banner, loaded;
+	for (int version = 1; version <= 2; ++version)
+	{
+		if (version == 2 && !banner.Deserialize(L"tests/effects/version1-2.cmania", error))
+			return false;
+		for (int bold = 0; bold < 2; ++bold)
+		{
+			banner.GetTopLine()->SetFontStyleBold(bold != 0);
+			banner.GetBottomLine()->SetFontStyleBold(bold == 0);
+			pugi::xml_document xml;
+			if (!banner.Serialize(file) || !xml.load_file(file) ||
+				xml.document_element().attribute(L"version").as_int() != version ||
+				!loaded.Deserialize(file, error) ||
+				loaded.GetTopLine()->IsFontStyleBold() != (bold != 0) ||
+				loaded.GetBottomLine()->IsFontStyleBold() != (bold == 0))
+				return false;
+		}
+	}
+	// Reopening an old document must clear any previously loaded bold flags.
+	return loaded.Deserialize(L"tests/effects/version1-0.cmania", error) &&
+		!loaded.GetTopLine()->IsFontStyleBold() && !loaded.GetBottomLine()->IsFontStyleBold();
+}
+
+// Count connected face regions, excluding the outline. Bounding boxes alone
+// overlap even when the diagonal strokes of A and V are still separated.
+int CountFaces(Bitmap& image, int top, int height)
+{
+	const int width = image.GetWidth();
+	std::vector<bool> ink(width * height);
+	for (int y = 0; y < height; ++y)
+	{
+		for (int x = 0; x < width; ++x)
+		{
+			Color pixel;
+			if (image.GetPixel(x, top + y, &pixel) != Ok)
+				return -1;
+			ink[y * width + x] = pixel.GetR() > 190 && pixel.GetG() < 50;
+		}
+	}
+
+	int count = 0;
+	std::vector<int> pending;
+	auto visit = [&](int index)
+	{
+		if (ink[index])
+		{
+			ink[index] = false;
+			pending.push_back(index);
+		}
+	};
+	for (int i = 0; i < width * height; ++i)
+	{
+		if (!ink[i])
+			continue;
+		++count;
+		visit(i);
+		while (!pending.empty())
+		{
+			const int p = pending.back();
+			pending.pop_back();
+			if (p % width) visit(p - 1);
+			if (p % width < width - 1) visit(p + 1);
+			if (p >= width) visit(p - width);
+			if (p < width * (height - 1)) visit(p + width);
+		}
+	}
+	return count;
+}
+
+bool CheckBlendedPairs(const CLSID& png)
+{
+	Bitmap pairs(720, 200);
+	Graphics gr(&pairs);
+	gr.SetSmoothingMode(SmoothingModeAntiAlias);
+	for (int row = 0; row < 2; ++row)
+	{
+		BannerLine line(L"", L"AV WA TA To", L"Arial", row ? FontStyleBold : FontStyleRegular, L"Blended");
+		line.GetTextFx()->SetColorPropertyValue(ColorPropertyClass::Face, L"Red");
+		line.DrawOn(gr, RectF(0, 0, 719, 99));
+		gr.TranslateTransform(0, 100);
+	}
+	const int regular = CountFaces(pairs, 0, 100);
+	const int bold = CountFaces(pairs, 100, 100);
+	printf("Blended pairs: %d regular, %d bold face regions (expected 4 each)\n", regular, bold);
+	return pairs.Save(L"obj/effects/blended-pairs.png", &png) == Ok && regular == 4 && bold == 4;
+}
+
 int main(int argc, char**)
 {
 	GdiPlusEngine engine;
@@ -704,6 +795,13 @@ int main(int argc, char**)
 		L"Baseline Shadow", L"Rear Shadow (DOS)", L"Fore Shadow (DOS)",
 		L"Wacky", L"Rolling", L"Staggered", L"Vertical", L"Accordion", L"Balloon" };
 	const bool baseline = argc > 1;
+	if (!baseline)
+	{
+		const bool weights = CheckFontWeight();
+		printf("Font weight round trip: %s\n", weights ? "passed" : "failed");
+		if (!CheckBlendedPairs(png) || !weights)
+			return 1;
+	}
 	if (!baseline && (!CheckPicker(png, effects) || !CheckMigration(png)))
 		return 1;
 	Bitmap output(600, baseline ? 120 : 120 * _countof(effects));
