@@ -62,7 +62,9 @@ void ColorSelectToolWnd::CreateControls()
 		HWND hCombo = colorCombo->Create(*this, rcDefault, WS_CHILD);
 		XASSERT(hLabel != nullptr && hCombo != nullptr);
 
-		label.SetWindowTextW(textrend->GetColorPropertyItem(i).GetClassString());
+		const auto property = textrend->GetColorPropertyItem(i);
+		label.SetWindowTextW(property.GetClass() == ColorPropertyClass::Balloon_Outline ?
+			L"Balloon Outline" : property.GetClassString());
 		label.SetFont((HFONT) GetStockObject(DEFAULT_GUI_FONT));
 
 		RECT rc;

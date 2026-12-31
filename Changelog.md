@@ -1,5 +1,20 @@
 # CartelMania changelog
 
+## 0.7 — Unreleased
+
+### Added
+
+- Implemented all 34 DOS BannerMania text effects in their original menu
+  order, including per-letter effects, projections, folded panels and balloons.
+- Added rendering, picker and XML round-trip checks in
+  [tests/effects](tests/effects/README.md).
+
+### Changed
+
+- The effect picker now lists only the 34 DOS effects. Existing documents
+  retain their original shadow, block and double-outline renderers.
+  Plain continues to use the saved name `Solid`.
+
 ## 0.6 — Unreleased
 
 ### Added

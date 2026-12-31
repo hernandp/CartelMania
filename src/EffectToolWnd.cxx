@@ -34,7 +34,24 @@ void EffectToolWnd::CreateControls()
 
 	for (int i = 0; i < effectTable->GetCount(); ++i)
 	{
-		m_listbox.AddString(effectTable->NameAt(i).c_str());
+		const auto& name = effectTable->NameAt(i);
+		// Keep legacy renderers available for saved banners only.
+		if (name == L"Two Outlines" || name == L"Rear Shadow" || name == L"Fore Shadow" ||
+			name == L"Block Top-Left" || name == L"Block Top-Right" ||
+			name == L"Block Bottom-Left" || name == L"Block Bottom-Right")
+			continue;
+
+		const wchar_t* label = name.c_str();
+		if (name == L"Rear Shadow (DOS)")
+			label = L"Rear Shadow";
+		else if (name == L"Fore Shadow (DOS)")
+			label = L"Fore Shadow";
+		else if (name == L"Solid")
+			label = L"Plain";
+
+		const int row = m_listbox.AddString(label);
+		if (row >= 0)
+			m_listbox.SetItemData(row, i);
 	}
 
 	m_listbox.SetFont((HFONT) GetStockObject(DEFAULT_GUI_FONT));
@@ -44,7 +61,17 @@ void EffectToolWnd::CreateControls()
 void EffectToolWnd::UpdateUI()
 {
 	auto fxName = App()->GetMainWindow()->GetBannerLineFromSelState()->GetTextFxName();
-	m_listbox.SetCurSel(m_listbox.FindString(0, fxName.c_str()));
+	const auto effectTable = App()->GetEffectTable();
+	for (int row = 0; row < m_listbox.GetCount(); ++row)
+	{
+		const int index = static_cast<int>(m_listbox.GetItemData(row));
+		if (effectTable->NameAt(index) == fxName)
+		{
+			m_listbox.SetCurSel(row);
+			return;
+		}
+	}
+	m_listbox.SetCurSel(-1);
 }
 
 void EffectToolWnd::OnClose()
@@ -61,9 +88,8 @@ LRESULT EffectToolWnd::OnCommand(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL &
 		if (iSel != LB_ERR)
 		{
 			auto bannerLine = App()->GetMainWindow()->GetBannerLineFromSelState();
-			auto textBuffer = std::make_unique<wchar_t[]>(m_listbox.GetTextLen(iSel) + 1);
-			m_listbox.GetText(iSel, textBuffer.get());
-			bannerLine->SetTextFx(textBuffer.get());
+			const int index = static_cast<int>(m_listbox.GetItemData(iSel));
+			bannerLine->SetTextFx(App()->GetEffectTable()->NameAt(index));
 			App()->GetBanner()->Redraw();
 			App()->GetMainWindow()->NotifyActiveToolboxes(NOTIFY_ALL & ~NOTIFY_EFFECT);
 		}
