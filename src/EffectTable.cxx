@@ -68,11 +68,4 @@ void EffectTable::Init()
 	m_table.push_back(make_pair(L"Vertical",			[] { return make_unique<TextFxCharacters>(TextFxCharacters::Mode::Vertical); }));
 	m_table.push_back(make_pair(L"Accordion",			[] { return make_unique<TextFxDecorated>(TextFxDecorated::Mode::Accordion); }));
 	m_table.push_back(make_pair(L"Balloon",			[] { return make_unique<TextFxDecorated>(TextFxDecorated::Mode::Balloon); }));
-	m_table.push_back(make_pair(L"Two Outlines",		[] { return make_unique<TextFxTwoOutlines>(); }));
-	m_table.push_back(make_pair(L"Rear Shadow",			[] { return make_unique<TextFxShadow>(ShadowType::Rear); }));
-	m_table.push_back(make_pair(L"Fore Shadow",			[] { return make_unique<TextFxShadow>(ShadowType::Fore); }));
-	m_table.push_back(make_pair(L"Block Top-Left",		[] { return make_unique<TextFxBlock>(BlockDirection::TopLeft);	}));
-	m_table.push_back(make_pair(L"Block Top-Right",		[] { return make_unique<TextFxBlock>(BlockDirection::TopRight);	}));
-	m_table.push_back(make_pair(L"Block Bottom-Left",	[] { return make_unique<TextFxBlock>(BlockDirection::BottomLeft);	}));
-	m_table.push_back(make_pair(L"Block Bottom-Right",	[] { return make_unique<TextFxBlock>(BlockDirection::BottomRight);	}));
 }

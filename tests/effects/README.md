@@ -17,8 +17,7 @@ are followed by Wacky, Rolling, Staggered, Vertical, Accordion and
 Balloon. Each row uses Arial Bold at 600 by 120 pixels.
 Separate previews use Trace in traces.png and Outlines in outlines.png.
 
-The checks round-trip the effect names and colors through version 1 XML,
-including the original Two Outlines entry. Two horizontal scans across
+The checks round-trip the effect names and colors through version 1 XML. Two horizontal scans across
 II verify stroke width, slant and merging. The contour tests repeat with
 Tr below the crossbar. Two Outline checks use independent outer and inner
 colors to distinguish the outer boundary from internal separators.
@@ -28,9 +27,7 @@ from the DOS recording. The tests sample both axes of a capital I to check
 the five Vibes bands, the background gap and the layer offsets and order.
 They also verify the saved color properties after reloading.
 
-The blocks.png preview uses Block in Arial Bold. The legacy-blocks.png
-preview renders the four earlier Block Top/Bottom effects. The new
-entries are checked at 198 and 396 pixels with a capital I. The checks
+The blocks.png preview uses Block in Arial Bold. The block entries are checked at 198 and 396 pixels with a capital I. The checks
 sample both axes for extrusion direction, proportional depth, face
 position and shade order, then verify the saved names and colors.
 
@@ -39,8 +36,7 @@ on the left and Down is on the right. A capital I at 400 by 200 and
 800 by 400 checks direction, rear span near the top or bottom edge,
 filled sides, open wireframes and color round trips.
 
-The shadows.png preview uses Baseline, Rear and Fore. The comparison file
-legacy-shadows.png uses Solid and the two original shadow renderers.
+The shadows.png preview uses Baseline, Rear and Fore.
 The checks use a capital I at 800 by 300 and 1600 by 600 to test contact,
 projection direction, overlap and separation after XML round trips.
 
@@ -54,8 +50,20 @@ staggered strings and an empty word space at two sizes after XML reload.
 They also check the Eye envelope and a whitespace-only line.
 
 The picker check creates a hidden Effect window, captures picker.png and
-checks all 34 DOS labels, positions and renderer mappings. The seven
-legacy identifiers must still load without selecting a picker row.
+checks all 34 DOS labels, positions and renderer mappings. The registry
+and picker both contain exactly 34 entries.
+
+## Version 1 migration
+
+The four version1-*.cmania fixtures were saved by the previous renderers.
+The harness opens both lines, saves as version 2, reopens and verifies the
+new effects, directions and every saved color. migrated.png shows the
+eight lines in fixture order, ending with an unchanged Solid line.
+Two Outlines maps to Two Outline Letters. Rear Shadow and Fore Shadow map
+to their DOS variants. Each old block maps to Shaded Block with a Direction
+attribute. Files that need no conversion continue to use version 1.
+Version 2 files require this loader. Keep the original if it is still
+needed in an older release.
 
 ## Manual checks
 
@@ -86,8 +94,8 @@ legacy identifiers must still load without selecting a picker row.
 - Change face, shadow and both outline colors independently. Save and
   reopen all three. Check that the picker selects the original choice.
   New XML names are Baseline Shadow, Rear Shadow (DOS) and Fore Shadow (DOS).
-  Older Rear Shadow and Fore Shadow documents should have no selected
-  effect row and retain their rendering and XML names when resaved.
+  Older shadow documents should select the corresponding DOS row.
+  Save as a copy and verify both lines again after reopening.
   Confirm the picker has exactly 34 entries from Plain through Balloon.
   Check that Two Outlines and the four Block Top/Bottom entries are absent.
 
@@ -105,8 +113,8 @@ legacy identifiers must still load without selecting a picker row.
   Use black outside, Yellow 4 Pure inside and a red face. Check separate
   borders in Letters, a shared border with yellow separators in Words
   and merged red faces in Blended. Check the hole in O and the dot on i.
-- Open a saved Two Outlines banner and confirm it retains its original
-  fixed-width strokes and has no selected row after saving and reopening.
+- Open version1-0.cmania and check that Two Outline Letters is selected
+  with the original face and outline colors.
 - Compare Vibes at 9.2 seconds. Change each outline color and check that
   only its band changes. Check the counters and the gap on a dark background.
 - Compare Two, Three and Deep at 9.8, 10.5 and 11.5 seconds. Verify the
@@ -118,8 +126,9 @@ legacy identifiers must still load without selecting a picker row.
   Shaded Block. Upper Right has a white face on white by default. Change
   its face color to see the full contour. Try a curved shape and verify
   the back edges stay within the banner when resizing.
-- Reopen a legacy Block Top-Left document and check its six original
-  shade controls. Save and reopen each new effect with custom colors.
+- Open the remaining version 1 fixtures. Confirm Shaded Block preserves
+  the original directions and six colors, including the custom Aqua shade
+  in version1-2.cmania. Save copies and compare them in print preview.
 - Compare projections to the recording at 15.5, 16.5, 17.5, 18.5,
   19.0 and 19.85 seconds. Check the centered Vanishing point, the
   half-size Perspective rear face and the quarter-size Zoom outline.

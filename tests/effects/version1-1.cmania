@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<CartelManiaFile version="1">
+	<LineLayout type="0" />
+	<PageLayout PageCountX="2" PageCountY="1" VFill="50" HFill="100" VAlign="1" HAlign="1" EasyGlueEnable="true" EasyGlueVisible="true" EasyGlueMarginMm="15" />
+	<TopLine Shape="Rectangle">
+		<Text>Banner</Text>
+		<Font>Arial</Font>
+		<Effect Name="Fore Shadow">
+			<ColorProperty class="Background" value="White" />
+			<ColorProperty class="Background Outline" value="Black" />
+			<ColorProperty class="Face" value="Violet" />
+			<ColorProperty class="Shadow" value="Black" />
+			<ColorProperty class="Shadow Outline" value="Black" />
+			<ColorProperty class="Face Outline" value="Black" />
+		</Effect>
+	</TopLine>
+	<BottomLine Shape="Rectangle">
+		<Text>Banner</Text>
+		<Font>Arial</Font>
+		<Effect Name="Block Top-Left">
+			<ColorProperty class="Background" value="White" />
+			<ColorProperty class="Background Outline" value="Black" />
+			<ColorProperty class="Face" value="Violet" />
+			<ColorProperty class="Face Outline" value="Black" />
+			<ColorProperty class="Shade 1" value="Orange 1" />
+			<ColorProperty class="Shade 2" value="Orange 2" />
+			<ColorProperty class="Shade 3" value="Orange 3" />
+			<ColorProperty class="Shade 4" value="Orange 4" />
+			<ColorProperty class="Shade 5" value="Orange 5 Pure" />
+			<ColorProperty class="Shade 6" value="Orange 6" />
+		</Effect>
+	</BottomLine>
+</CartelManiaFile>

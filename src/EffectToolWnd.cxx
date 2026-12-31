@@ -35,12 +35,6 @@ void EffectToolWnd::CreateControls()
 	for (int i = 0; i < effectTable->GetCount(); ++i)
 	{
 		const auto& name = effectTable->NameAt(i);
-		// Keep legacy renderers available for saved banners only.
-		if (name == L"Two Outlines" || name == L"Rear Shadow" || name == L"Fore Shadow" ||
-			name == L"Block Top-Left" || name == L"Block Top-Right" ||
-			name == L"Block Bottom-Left" || name == L"Block Bottom-Right")
-			continue;
-
 		const wchar_t* label = name.c_str();
 		if (name == L"Rear Shadow (DOS)")
 			label = L"Rear Shadow";

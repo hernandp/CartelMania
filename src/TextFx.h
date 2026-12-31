@@ -45,8 +45,8 @@ enum  class AlignMode
 	TopLeft
 };
 
-enum class OutlineMode { Legacy, Letters, Words, Blended };
-enum class ShadowType { Rear, Fore, Baseline, DosRear, DosFore };
+enum class OutlineMode { Letters, Words, Blended };
+enum class ShadowType { Baseline, DosRear, DosFore };
 enum class BlockDirection { TopLeft, TopRight, BottomLeft, BottomRight };
 enum class PerspectiveDirection { Down, Up };
 //----------------------------------------------------------------------------
@@ -122,24 +122,15 @@ private:
 class TextFxBlock : public TextFx
 {
 public:
-	enum class Style { Legacy, Solid, Shaded };
+	enum class Style { Solid, Shaded };
 
 	TextFxBlock(BlockDirection blockDir, Style style);
-	explicit TextFxBlock(BlockDirection blockDir) : m_blockDir(blockDir),TextFx() 
-	{
-		m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline, L"Black");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_1, L"Orange 1");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_2, L"Orange 2");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_3, L"Orange 3");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_4, L"Orange 4");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_5, L"Orange 5 Pure");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_6, L"Orange 6");	
-	}
+	BlockDirection GetDirection() const { return m_blockDir; }
+	void SetDirection(BlockDirection direction) { m_blockDir = direction; }
 	virtual void DrawLine(BannerLine& line, Gdiplus::Graphics& gr, const Gdiplus::RectF& rect) override;
 private:
-	void DrawBlock(BannerLine& line, Gdiplus::Graphics& gr, const Gdiplus::RectF& rect);
 	BlockDirection m_blockDir;
-	Style m_style = Style::Legacy;
+	Style m_style;
 };
 //----------------------------------------------------------------------------
 
@@ -193,17 +184,15 @@ private:
 class TextFxTwoOutlines : public TextFx
 {
 public:
-	explicit TextFxTwoOutlines(OutlineMode mode = OutlineMode::Legacy) : m_mode(mode)
+	explicit TextFxTwoOutlines(OutlineMode mode) : m_mode(mode)
 	{
 		m_colorPropList.emplace_back(ColorPropertyClass::Outer_Outline, L"Aqua");
 		m_colorPropList.emplace_back(ColorPropertyClass::Inner_Outline, L"Yellow 2");
 		SetColorPropertyValue(ColorPropertyClass::Face, L"Orange 2");
 	}
 	virtual void DrawLine(BannerLine& line, Gdiplus::Graphics& gr, const Gdiplus::RectF& rect) override;
-	void SetOutline2Width(float f) { m_outlineWidth2 = f; }
 private:
 	OutlineMode m_mode;
-	float		m_outlineWidth2 = 1.0f;
 };
 
 //----------------------------------------------------------------------------

@@ -256,6 +256,57 @@ void Banner::RegenPathAndRedraw()
 	InvalidateRect(*App()->GetMainWindow(), NULL, FALSE);
 }
 
+// Version 2 stores the extrusion direction independently of the shaded face.
+static const pair<BlockDirection, const wchar_t*> blockDirections[] = {
+	{ BlockDirection::TopLeft, L"Top-Left" },
+	{ BlockDirection::TopRight, L"Top-Right" },
+	{ BlockDirection::BottomLeft, L"Bottom-Left" },
+	{ BlockDirection::BottomRight, L"Bottom-Right" }
+};
+
+// A version 1 file can omit colors. Prepend the original defaults so
+// explicitly saved properties still take precedence during loading.
+static void AddDefaultColor(pugi::xml_node effect, ColorPropertyClass id, const wchar_t* value)
+{
+	auto color = effect.prepend_child(L"ColorProperty");
+	color.append_attribute(L"class").set_value(ColorPropertyClassToW(id));
+	color.append_attribute(L"value").set_value(value);
+}
+
+static bool MigrateEffect(pugi::xml_node effect)
+{
+	auto name = effect.attribute(L"Name");
+	const wstring original = name.value();
+	if (original == L"Two Outlines")
+		return name.set_value(L"Two Outline Letters");
+	if (original == L"Rear Shadow" || original == L"Fore Shadow")
+	{
+		AddDefaultColor(effect, ColorPropertyClass::Face, L"Violet");
+		AddDefaultColor(effect, ColorPropertyClass::Shadow, L"Black");
+		AddDefaultColor(effect, ColorPropertyClass::Shadow_Outline, L"Black");
+		return name.set_value((original + L" (DOS)").c_str());
+	}
+
+	for (const auto& direction : blockDirections)
+	{
+		if (original == wstring(L"Block ") + direction.second)
+		{
+			using C = ColorPropertyClass;
+			AddDefaultColor(effect, C::Face, L"Violet");
+			AddDefaultColor(effect, C::Face_Outline, L"Black");
+			AddDefaultColor(effect, C::Shade_1, L"Orange 1");
+			AddDefaultColor(effect, C::Shade_2, L"Orange 2");
+			AddDefaultColor(effect, C::Shade_3, L"Orange 3");
+			AddDefaultColor(effect, C::Shade_4, L"Orange 4");
+			AddDefaultColor(effect, C::Shade_5, L"Orange 5 Pure");
+			AddDefaultColor(effect, C::Shade_6, L"Orange 6");
+			effect.append_attribute(L"Direction").set_value(direction.second);
+			return name.set_value(L"Shaded Block");
+		}
+	}
+	return false;
+}
+
 bool Banner::Serialize(const std::wstring & file) const
 {
 	//
@@ -264,7 +315,7 @@ bool Banner::Serialize(const std::wstring & file) const
 
 	pugi::xml_document doc;
 	auto root = doc.append_child(L"CartelManiaFile");
-	root.append_attribute(L"version").set_value(L"1");
+	root.append_attribute(L"version").set_value(m_documentVersion);
 
 	auto lineLayoutNode = root.append_child(L"LineLayout");
 	lineLayoutNode.append_attribute(L"type").set_value((int) m_layout);
@@ -299,6 +350,15 @@ void Banner::SerializeBannerLine(pugi::xml_node &root, const std::wstring nodeNa
 	lineNode.append_attribute(L"Shape").set_value(bannerLine.GetShapeName().c_str());
 	auto fxNode = lineNode.append_child(L"Effect");
 	fxNode.append_attribute(L"Name").set_value(bannerLine.GetTextFxName().c_str());
+	if (m_documentVersion == 2 && bannerLine.GetTextFxName() == L"Shaded Block")
+	{
+		const auto block = static_cast<const TextFxBlock*>(bannerLine.GetTextFx());
+		for (const auto& direction : blockDirections)
+		{
+			if (direction.first == block->GetDirection())
+				fxNode.append_attribute(L"Direction").set_value(direction.second);
+		}
+	}
 
 	for (int i = 0; i < bannerLine.GetTextFx()->GetColorPropertyCount(); ++i)
 	{
@@ -328,8 +388,21 @@ bool Banner::DeserializeBannerLine(pugi::xml_node &root, const std::wstring node
 	try
 	{
 		App()->GetShapeTable()->LookupName(shape.value());
-		App()->GetEffectTable()->LookupName(effectName.value());
 		bannerLine.SetTextFx(effectName.value());
+		auto direction = effectNode.attribute(L"Direction");
+		if (direction)
+		{
+			if (bannerLine.GetTextFxName() != L"Shaded Block" || root.attribute(L"version").as_int() != 2)
+				return false;
+			auto entry = find_if(begin(blockDirections), end(blockDirections),
+				[&](const pair<BlockDirection, const wchar_t*>& item)
+				{
+					return wcscmp(item.second, direction.value()) == 0;
+				});
+			if (entry == end(blockDirections))
+				return false;
+			static_cast<TextFxBlock*>(bannerLine.GetTextFx())->SetDirection(entry->first);
+		}
 	}
 	catch (...)
 	{
@@ -380,9 +453,20 @@ bool Banner::Deserialize(const std::wstring& file, ptrdiff_t& error_offset)
 	}
 
 	auto root = doc.child(L"CartelManiaFile");
-	if (root.empty() || root.attribute(L"version").as_int() != 1)
-	{
+	const int version = root.attribute(L"version").as_int();
+	if (version != 1 && version != 2)
 		return false;
+
+	if (version == 1)
+	{
+		auto topEffect = root.child(L"TopLine").child(L"Effect");
+		auto bottomEffect = root.child(L"BottomLine").child(L"Effect");
+		if (topEffect.attribute(L"Direction") || bottomEffect.attribute(L"Direction"))
+			return false;
+		const bool top = MigrateEffect(topEffect);
+		const bool bottom = MigrateEffect(bottomEffect);
+		if (top || bottom)
+			root.attribute(L"version").set_value(2);
 	}
 
 	auto lineLayoutNode = root.child(L"LineLayout");
@@ -422,6 +506,7 @@ bool Banner::Deserialize(const std::wstring& file, ptrdiff_t& error_offset)
 		return false;
 	}
 
+	m_documentVersion = root.attribute(L"version").as_int();
 	m_layout = static_cast<BannerLayout>(layout);
 	m_pageCountXAxis = pageCountX;
 	m_pageCountYAxis = pageCountY;

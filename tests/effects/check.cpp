@@ -32,8 +32,6 @@ bool CheckEffect(const wchar_t* name, int index, const wchar_t* text)
 	if (two && (line->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Outer_Outline) != L"Black" ||
 		line->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Inner_Outline) != L"Aqua"))
 		return false;
-	if (name == std::wstring(L"Two Outlines"))
-		return true;
 
 	// Probe both stems below the crossbar when testing the Tr overhang.
 	line->SetText(text);
@@ -595,18 +593,101 @@ bool CheckPicker(const CLSID& png, const wchar_t* const (&effects)[34])
 		picker.UpdateUI();
 		ok = name == effects[row] && list.FindStringExact(-1, label) == row && list.GetCurSel() == row;
 	}
-	const wchar_t* hidden[] = { L"Two Outlines", L"Rear Shadow", L"Fore Shadow",
-		L"Block Top-Left", L"Block Top-Right", L"Block Bottom-Left", L"Block Bottom-Right" };
-	for (auto name : hidden)
-	{
-		line->SetTextFx(name);
-		picker.UpdateUI();
-		ok = ok && list.GetCurSel() == LB_ERR && line->GetTextFxName() == name;
-	}
+	ok = ok && table->GetCount() == 34;
 	line->SetTextFx(L"Solid");
 	picker.DestroyWindow();
 	printf("Picker: %d rows, %s\n", count, ok ? "passed" : "failed");
 	return ok;
+}
+
+bool CheckMigration(const CLSID& png)
+{
+	const wchar_t* names[] = {
+		L"Two Outline Letters", L"Rear Shadow (DOS)", L"Fore Shadow (DOS)",
+		L"Shaded Block", L"Shaded Block", L"Shaded Block", L"Shaded Block", L"Solid"
+	};
+	const BlockDirection directions[] = { BlockDirection::TopLeft, BlockDirection::TopRight,
+		BlockDirection::BottomLeft, BlockDirection::BottomRight };
+	Bitmap output(450, 800);
+	Graphics gr(&output);
+	gr.SetSmoothingMode(SmoothingModeAntiAlias);
+	for (int i = 0; i < 4; ++i)
+	{
+		const auto file = L"tests/effects/version1-" + std::to_wstring(i) + L".cmania";
+		const auto saved = L"obj/effects/version2-" + std::to_wstring(i) + L".cmania";
+		Banner migrated, reopened;
+		ptrdiff_t error = 0;
+		pugi::xml_document before, after;
+		if (!before.load_file(file.c_str()) || !migrated.Deserialize(file, error) ||
+			!migrated.Serialize(saved) || !after.load_file(saved.c_str()) ||
+			after.document_element().attribute(L"version").as_int() != 2 ||
+			!reopened.Deserialize(saved, error))
+			return false;
+
+		for (int j = 0; j < 2; ++j)
+		{
+			const int index = 2 * i + j;
+			auto line = j ? reopened.GetBottomLine() : reopened.GetTopLine();
+			if (line->GetTextFxName() != names[index])
+				return false;
+			if (index >= 3 && index <= 6)
+			{
+				auto block = dynamic_cast<TextFxBlock*>(line->GetTextFx());
+				if (!block || block->GetDirection() != directions[index - 3])
+					return false;
+			}
+			auto old = before.document_element().child(j ? L"BottomLine" : L"TopLine").child(L"Effect");
+			for (auto color : old.children(L"ColorProperty"))
+			{
+				ColorPropertyClass id;
+				if (!ColorPropertyClassFromW(color.attribute(L"class").value(), id) ||
+					line->GetTextFx()->GetColorPropertyValue(id) != color.attribute(L"value").value())
+					return false;
+			}
+			line->DrawOn(gr, RectF(0, 0, 449, 99));
+			gr.TranslateTransform(0, 100);
+		}
+		// Unknown versions and directions must not overwrite the active banner.
+		auto root = after.document_element();
+		root.attribute(L"version").set_value(3);
+		if (!after.save_file(saved.c_str()) || reopened.Deserialize(saved, error))
+			return false;
+		root.attribute(L"version").set_value(2);
+		if (i == 2)
+		{
+			root.child(L"BottomLine").child(L"Effect").attribute(L"Direction").set_value(L"invalid");
+			if (!after.save_file(saved.c_str()) || reopened.Deserialize(saved, error))
+				return false;
+		}
+		if (!reopened.Serialize(saved) || reopened.GetTopLine()->GetTextFxName() != names[2 * i])
+			return false;
+	}
+	// Older files may omit colors. Defaults must come from the source effect.
+	const wchar_t* partial = L"obj/effects/partial.cmania";
+	pugi::xml_document doc;
+	if (!doc.load_file(L"tests/effects/version1-1.cmania"))
+		return false;
+	for (auto tag : { L"TopLine", L"BottomLine" })
+	{
+		auto effect = doc.document_element().child(tag).child(L"Effect");
+		while (effect.first_child())
+			effect.remove_child(effect.first_child());
+	}
+	Banner banner;
+	ptrdiff_t error = 0;
+	if (!doc.save_file(partial) || !banner.Deserialize(partial, error) ||
+		banner.GetTopLine()->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Shadow) != L"Black" ||
+		banner.GetBottomLine()->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Shade_3) != L"Orange 3")
+		return false;
+
+	// Reusing the same Banner for an unaffected file must reset its version.
+	Banner plain;
+	if (!plain.Serialize(partial) || !banner.Deserialize(partial, error) || !banner.Serialize(partial) ||
+		!doc.load_file(partial) || doc.document_element().attribute(L"version").as_int() != 1)
+		return false;
+
+	printf("Passed seven version 1 effect migrations\n");
+	return output.Save(L"obj/effects/migrated.png", &png) == Ok;
 }
 
 int main(int argc, char**)
@@ -623,7 +704,7 @@ int main(int argc, char**)
 		L"Baseline Shadow", L"Rear Shadow (DOS)", L"Fore Shadow (DOS)",
 		L"Wacky", L"Rolling", L"Staggered", L"Vertical", L"Accordion", L"Balloon" };
 	const bool baseline = argc > 1;
-	if (!baseline && !CheckPicker(png, effects))
+	if (!baseline && (!CheckPicker(png, effects) || !CheckMigration(png)))
 		return 1;
 	Bitmap output(600, baseline ? 120 : 120 * _countof(effects));
 	Graphics gr(&output);
@@ -708,9 +789,6 @@ int main(int argc, char**)
 		}
 		if (!RenderShadows(effects + 25, L"obj/effects/shadows.png", png))
 			return 1;
-		const wchar_t* oldShadows[] = { L"Solid", L"Rear Shadow", L"Fore Shadow" };
-		if (!RenderShadows(oldShadows, L"obj/effects/legacy-shadows.png", png))
-			return 1;
 		Bitmap projections(1248, 810);
 		Graphics view(&projections);
 		view.Clear(Color::White);
@@ -732,11 +810,6 @@ int main(int argc, char**)
 		if (projections.Save(L"obj/effects/projections.png", &png) != Ok)
 			return 1;
 
-		const wchar_t* legacy[] = { L"Block Top-Left", L"Block Top-Right", L"Block Bottom-Right", L"Block Bottom-Left" };
-		if (!RenderBlocks(legacy, 4, L"obj/effects/legacy-blocks.png", png))
-			return 1;
-		if (!CheckEffect(L"Two Outlines", 10, L"II"))
-			return 1;
 		const wchar_t* words[] = { L"Vibes", L"Two", L"Three", L"Deep" };
 		const int widths[] = { 608, 578, 609, 516 };
 		const int heights[] = { 180, 258, 194, 258 };

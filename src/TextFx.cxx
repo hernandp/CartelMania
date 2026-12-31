@@ -230,39 +230,7 @@ void TextFxSolid::DrawFace(BannerLine& line, Graphics& gr, const RectF& lineRect
 
 void TextFxTwoOutlines::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect)
 {
-	if (m_mode != OutlineMode::Legacy)
-	{
-		DrawContours(line, gr, lineRect, m_mode, false);
-		return;
-	}
-
-	// Preserve the original fixed-width strokes for saved Two Outlines banners.
-	auto path = line.GetPathCopy();
-
-	path = unique_ptr<GraphicsPath>(ShapePath(*line.GetPath(), 
-		App()->GetShapeTable()->LookupName(line.GetShapeName()), 
-		lineRect));
-	AlignScalePath({ path.get() }, lineRect);
-
-	// Bounding rects
-
-	DrawLineBackground(gr, lineRect);
-
-	auto faceColor = GetColorPropertyValue(ColorPropertyClass::Face);
-	auto innerOutline = GetColorPropertyValue(ColorPropertyClass::Inner_Outline);
-	auto outerOutline = GetColorPropertyValue(ColorPropertyClass::Outer_Outline);
-	
-	// TODO: Adjustable outline sizes
-	//
-	Pen penIn(App()->GetBrushFromColorTable(innerOutline), 8);
-	Pen penOut(App()->GetBrushFromColorTable(outerOutline), 4);
-	const Brush* brush = App()->GetBrushFromColorTable(faceColor);
-	penIn.SetAlignment(PenAlignmentInset);
-	penOut.SetAlignment(PenAlignmentInset);
-	gr.FillPath(brush, path.get());
-	gr.DrawPath(&penIn, path.get());
-	gr.DrawPath(&penOut, path.get());
-	
+	DrawContours(line, gr, lineRect, m_mode, false);
 }
 
 //-----------------------------------------------------------------------------
@@ -335,29 +303,8 @@ void TextFxShadow::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRec
 	auto path = unique_ptr<GraphicsPath>(ShapePath(*line.GetPath(),
 		App()->GetShapeTable()->LookupName(line.GetShapeName()), lineRect));
 	auto shadowPath = make_unique<GraphicsPath>();
-	REAL width = 1;
-	if (m_shadowType == ShadowType::Rear || m_shadowType == ShadowType::Fore)
-	{
-		// Preserve the original warp and joint fitting for existing documents.
-		shadowPath.reset(path->Clone());
-		RectF bounds;
-		path->GetBounds(&bounds);
-		const float theta = (m_shadowType == ShadowType::Rear) ? 70.0f : 250.0f;
-		const REAL dx = bounds.Height * sinf(Deg2Rad(theta));
-		const REAL dy = bounds.Height - (bounds.Height * cosf(Deg2Rad(theta)));
-		PointF destPoints[] = {
-			{ bounds.X - dx, bounds.Y + dy },
-			{ bounds.X + bounds.Width - dx, bounds.Y + dy },
-			{ bounds.X, bounds.Y + bounds.Height }
-		};
-		shadowPath->Warp(destPoints, 3, bounds);
-		AlignScalePath({ path.get(), shadowPath.get() }, lineRect);
-	}
-	else
-	{
-		width = (min)(lineRect.Width, lineRect.Height) * 0.006f;
-		ProjectShadow(*path, *shadowPath, lineRect, width);
-	}
+	const REAL width = (min)(lineRect.Width, lineRect.Height) * 0.006f;
+	ProjectShadow(*path, *shadowPath, lineRect, width);
 
 	// Shadow
 
@@ -492,7 +439,7 @@ static void BuildBlockSides(const PathData& data, PointF delta, GraphicsPath& si
 
 //-----------------------------------------------------------------------------
 
-void TextFxBlock::DrawBlock(BannerLine& line, Graphics& gr, const RectF& lineRect)
+void TextFxBlock::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect)
 {
 	DrawLineBackground(gr, lineRect);
 	if (line.GetText().empty() || lineRect.Width <= 0 || lineRect.Height <= 0)
@@ -554,98 +501,6 @@ void TextFxBlock::DrawBlock(BannerLine& line, Graphics& gr, const RectF& lineRec
 	if (App()->GetSettings()->debugDrawVertices)
 		DrawPathVertices(gr, *path);
 }
-
-//-----------------------------------------------------------------------------
-
-void TextFxBlock::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect)
-{
-	if (m_style != Style::Legacy)
-	{
-		DrawBlock(line, gr, lineRect);
-		return;
-	}
-
-	const int BLOCKDEPTH = 16, NUMBLOCKS = 6;
-	auto path = line.GetPathCopy();
-	auto backPath = line.GetPathCopy();
-	auto faceColor = GetColorPropertyValue(ColorPropertyClass::Face);
-	auto faceOutline = GetColorPropertyValue(ColorPropertyClass::Face_Outline);
-	
-	path = unique_ptr<GraphicsPath>(ShapePath(*line.GetPath(), 
-		App()->GetShapeTable()->LookupName(line.GetShapeName()),
-		lineRect));
-
-	backPath = unique_ptr<GraphicsPath>(ShapePath(*line.GetPath(), 
-		App()->GetShapeTable()->LookupName(line.GetShapeName()), 
-		lineRect));
-
-	DrawLineBackground(gr, lineRect);
-
-	Matrix mtx;
-	switch (m_blockDir)
-	{
-		case BlockDirection::TopLeft:
-			mtx.Translate(-BLOCKDEPTH * NUMBLOCKS, -BLOCKDEPTH * NUMBLOCKS);
-			break;
-
-		case BlockDirection::TopRight:
-			mtx.Translate(BLOCKDEPTH * NUMBLOCKS, -BLOCKDEPTH * NUMBLOCKS);
-			break;
-
-		case BlockDirection::BottomLeft:
-			mtx.Translate(-BLOCKDEPTH * NUMBLOCKS, BLOCKDEPTH * NUMBLOCKS);
-			break;
-
-		case BlockDirection::BottomRight:
-			mtx.Translate(BLOCKDEPTH * NUMBLOCKS, BLOCKDEPTH * NUMBLOCKS);
-			break;
-	}
-	
-	backPath->Transform(&mtx);	
-	
-	AlignScalePath({ path.get(), backPath.get() }, lineRect);
-	
-	RectF backPathBounds, pathBounds;
-	backPath->GetBounds(&backPathBounds);
-	path->GetBounds(&pathBounds);
-	
-	float slope = (pathBounds.Y - backPathBounds.Y) / (pathBounds.X - backPathBounds.X);
-
-	int xDist = (int) fabs(backPathBounds.X - pathBounds.X);
-	std::wstring blockColor;
-
-	for (int cx = 0; cx < xDist; cx++)
-	{
-		switch (int(NUMBLOCKS * (float(cx) / xDist)))
-		{
-			case 0: blockColor = GetColorPropertyValue(ColorPropertyClass::Shade_1); break;
-			case 1: blockColor = GetColorPropertyValue(ColorPropertyClass::Shade_2); break;
-			case 2: blockColor = GetColorPropertyValue(ColorPropertyClass::Shade_3); break;
-			case 3: blockColor = GetColorPropertyValue(ColorPropertyClass::Shade_4); break;
-			case 4: blockColor = GetColorPropertyValue(ColorPropertyClass::Shade_5); break;
-			case 5: blockColor = GetColorPropertyValue(ColorPropertyClass::Shade_6); break;
-		}
-
-		mtx.Reset();
-		if (m_blockDir == BlockDirection::TopLeft || m_blockDir == BlockDirection::BottomLeft)
-		{
-			mtx.Translate((float) cx, slope * (float) cx);
-		}
-		else // Top-right & bottom-right
-		{
-			mtx.Translate((float) -cx, -slope * (float) cx);
-		}
-			
-		backPath->Transform(&mtx);
-		gr.FillPath(App()->GetBrushFromColorTable(blockColor), backPath.get());
-		mtx.Invert();
-		backPath->Transform(&mtx);	
-	}
-
-	gr.DrawPath(&Pen(App()->GetBrushFromColorTable(faceOutline), 1), path.get());
-	gr.FillPath(App()->GetBrushFromColorTable(faceColor), path.get());
-}
-
 
 //-----------------------------------------------------------------------------
 

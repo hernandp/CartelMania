@@ -11,8 +11,10 @@
 
 ### Changed
 
-- The effect picker now lists only the 34 DOS effects. Existing documents
-  retain their original shadow, block and double-outline renderers.
+- Removed the seven legacy renderers. Older banners using them load with
+  DOS effects and may look different. Saving these banners writes version 2
+  files that earlier releases cannot open. Save a copy to keep the original.
+  Migrated blocks retain their direction and all six shade colors.
   Plain continues to use the saved name `Solid`.
 
 ## 0.6 — Unreleased
