@@ -780,6 +780,223 @@ bool CheckBlendedPairs(const CLSID& png)
 	return pairs.Save(L"obj/effects/blended-pairs.png", &png) == Ok && regular == 4 && bold == 4;
 }
 
+bool CheckColorPicker()
+{
+	auto banner = App()->GetBanner();
+	const auto originalLayout = banner->GetLayout();
+	banner->SetLayout(BannerLayout::MediumMedium);
+	auto first = banner->GetTopLine();
+	auto second = banner->GetBottomLine();
+	first->SetTextFx(L"Solid");
+	second->SetTextFx(L"Balloon");
+	auto schemes = App()->GetColorSchemeTable();
+	schemes->Apply(128, *second->GetTextFx());
+
+	ColorSelectToolWnd picker;
+	if (!picker.Create(nullptr))
+		return false;
+	CComboBox sets(picker.GetDlgItem(ColorSelectToolWnd::ColorSetId));
+	CButton both(picker.GetDlgItem(ColorSelectToolWnd::BothLinesId));
+	CComboBox face(picker.GetDlgItem(ColorSelectToolWnd::FirstPropertyId + 2));
+	auto choose = [&](const wchar_t* name)
+	{
+		sets.SetCurSel(sets.FindStringExact(-1, name));
+		picker.SendMessage(WM_COMMAND, MAKEWPARAM(ColorSelectToolWnd::ColorSetId, CBN_SELENDOK),
+			reinterpret_cast<LPARAM>(sets.m_hWnd));
+	};
+	choose(L"Purple");
+	bool ok = sets.GetCount() == 134 && sets.GetCurSel() == 18 && face.GetCurSel() == 21 &&
+		schemes->Find(*second->GetTextFx()) == 128;
+	both.SetCheck(BST_CHECKED);
+	choose(L"Purple");
+	ok = ok && schemes->Find(*second->GetTextFx()) == 18;
+
+	face.SetCurSel(70);
+	picker.SendMessage(WM_COMMAND, MAKEWPARAM(face.GetDlgCtrlID(), CBN_SELCHANGE),
+		reinterpret_cast<LPARAM>(face.m_hWnd));
+	ok = ok && sets.GetCount() == 134 && sets.GetCurSel() == 24;
+	face.SetCurSel(13);
+	picker.SendMessage(WM_COMMAND, MAKEWPARAM(face.GetDlgCtrlID(), CBN_SELCHANGE),
+		reinterpret_cast<LPARAM>(face.m_hWnd));
+	ok = ok && sets.GetCount() == 135 && sets.GetCurSel() == 0 &&
+		first->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Face) == L"Verticals" &&
+		schemes->Find(*second->GetTextFx()) == 18;
+	face.SetCurSel(21);
+	picker.SendMessage(WM_COMMAND, MAKEWPARAM(face.GetDlgCtrlID(), CBN_SELCHANGE),
+		reinterpret_cast<LPARAM>(face.m_hWnd));
+	ok = ok && sets.GetCount() == 134 && sets.GetCurSel() == 18;
+
+	first->ChangeTextFx(L"Balloon");
+	banner->SetLayout(BannerLayout::SingleLine);
+	picker.UpdateUI();
+	ok = ok && !(both.GetStyle() & WS_VISIBLE) && both.GetCheck() == BST_UNCHECKED &&
+		sets.GetCurSel() == 18 && picker.GetDlgItem(ColorSelectToolWnd::FirstPropertyId + 10);
+	RECT client, previous;
+	picker.GetClientRect(&client);
+	picker.ClientToScreen(&client);
+	sets.GetWindowRect(&previous);
+	for (int i = 0; i < 11 && ok; ++i)
+	{
+		CComboBox property(picker.GetDlgItem(ColorSelectToolWnd::FirstPropertyId + i));
+		RECT bounds;
+		ok = property.IsWindow() && property.GetWindowRect(&bounds) &&
+			bounds.left >= client.left && bounds.right <= client.right &&
+			bounds.top >= previous.bottom && bounds.bottom <= client.bottom &&
+			property.GetCurSel() != CB_ERR;
+		if (ok)
+			previous = bounds;
+	}
+	picker.DestroyWindow();
+	banner->SetLayout(originalLayout);
+	first->SetTextFx(L"Solid");
+	second->SetTextFx(L"Solid");
+	printf("Color Set picker: %s\n", ok ? "passed" : "failed");
+	return ok;
+}
+
+bool CheckColorSets(const wchar_t* const (&effects)[34], const CLSID& png)
+{
+	auto schemes = App()->GetColorSchemeTable();
+	auto colors = App()->GetColorTable();
+	if (schemes->GetCount() != 134 || colors->GetCount() != 72 ||
+		schemes->NameAt(18) != L"Purple" || schemes->NameAt(128) != L"Christmas 1")
+		return false;
+
+	// Reference fingerprint of the DOS rows in CartelMania property order.
+	unsigned int hash = 2166136261u;
+	for (auto name : effects)
+	{
+		BannerLine line(L"", L"TEST", L"Arial", FontStyleBold, name);
+		auto effect = line.GetTextFx();
+		for (int index = 0; index < schemes->GetCount(); ++index)
+		{
+			schemes->Apply(index, *effect);
+			if (schemes->Find(*effect) != index)
+				return false;
+			for (int i = 0; i < effect->GetColorPropertyCount(); ++i)
+			{
+				const auto value = effect->GetColorPropertyItem(i).GetValue();
+				int color = 0;
+				while (color < colors->GetCount() && colors->NameAt(color) != value)
+					++color;
+				if (color == colors->GetCount())
+					return false;
+				hash = (hash ^ color) * 16777619u;
+			}
+		}
+	}
+	printf("Color Sets: 4556 combinations, fingerprint %08x\n", hash);
+	if (hash != 0x0d3563c8u)
+		return false;
+
+	Bitmap comparison(800, 400);
+	Graphics gr(&comparison);
+	gr.SetSmoothingMode(SmoothingModeAntiAlias);
+	gr.Clear(Color::White);
+	int row = 0;
+	for (int index : { 0, 10, 18, 33 })
+	{
+		BannerLine line(L"", L"COLOR", L"Arial", FontStyleBold, effects[index]);
+		line.DrawOn(gr, RectF(0, 0, 399, 99));
+		schemes->Apply(18, *line.GetTextFx());
+		gr.TranslateTransform(400, 0);
+		line.DrawOn(gr, RectF(0, 0, 399, 99));
+		gr.ResetTransform();
+		gr.TranslateTransform(0, 100.0f * ++row);
+	}
+	if (comparison.Save(L"obj/effects/color-sets.png", &png) != Ok)
+		return false;
+
+	Banner banner;
+	banner.SetLayout(BannerLayout::MediumMedium);
+	auto top = banner.GetTopLine();
+	auto bottom = banner.GetBottomLine();
+	top->SetTextFx(L"Solid");
+	bottom->SetTextFx(L"Balloon");
+	schemes->Apply(18, *top->GetTextFx(), bottom->GetTextFx());
+	if (top->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Face) != L"Purple 5 Pure" ||
+		bottom->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Face) != L"Black")
+		return false;
+	top->ChangeTextFx(L"Vibes");
+	if (schemes->Find(*top->GetTextFx()) != 18)
+		return false;
+	bottom->GetTextFx()->SetColorPropertyValue(ColorPropertyClass::Face, L"Red");
+	const wchar_t* file = L"obj/effects/schemes.cmania";
+	Banner loaded;
+	ptrdiff_t error = 0;
+	if (!banner.Serialize(file) || !loaded.Deserialize(file, error))
+		return false;
+	auto custom = loaded.GetBottomLine()->GetTextFx();
+	return schemes->Find(*loaded.GetTopLine()->GetTextFx()) == 18 &&
+		schemes->Find(*custom) == -1 && custom->GetColorPropertyValue(ColorPropertyClass::Face) == L"Red";
+}
+
+bool CheckCustomColors()
+{
+	// Slots a..k are the source colors. Digits are literal palette indices.
+	// Each row is a destination, in layout order A through H.
+	const char* expected[8][8] = {
+		{ "abcd", "abcd", "abcd", "abcd", "abcd", "abcd", "abcd", "abcd" },
+		{ "abcd1", "abcde", "abcde", "abcde", "abcde", "abcde", "abcde", "abcde" },
+		{ "abcd0660", "abcde6e6", "abcdefgh", "abcdefef", "abcdefef", "abcdekek", "abcde6e6", "abcdeheh" },
+		{ "abcd5060", "abcde660", "abcdef60", "abcdefgh", "abcdef60", "abcdekhk", "abcde660", "abcdehfh" },
+		{ "abcd66", "abcde6", "abcdef", "abcdef", "abcdef", "abcdek", "abcde6", "abcdeh" },
+		{ "abcd6543210", "abcdeeeeee6", "abcdeeeeeef", "abcdeeegggf", "abcdeeeeeef", "abcdefghijk", "abcdeeeeee6", "abcdeeffggh" },
+		{ "abcd6", "abcde", "abcde", "abcde", "abcde", "abcde", "abcde", "abcde" },
+		{ "abcd4236606", "abcdeee6606", "abcdeeef606", "abcdeg3f606", "abcdeeef606", "abcdegik606", "abcdeee6606", "abcdefghijk" },
+	};
+	const wchar_t* names[] = { L"Solid", L"Two Outline Letters", L"Vibes", L"Three Layer",
+		L"Two Layer", L"Shaded Block", L"Zoom Up", L"Balloon" };
+	auto colors = App()->GetColorTable();
+	for (int from = 0; from < 8; ++from)
+	{
+		for (int to = 0; to < 8; ++to)
+		{
+			BannerLine line(L"", L"TEST", L"Arial", FontStyleRegular, names[from]);
+			auto effect = line.GetTextFx();
+			for (int i = 0; i < effect->GetColorPropertyCount(); ++i)
+			{
+				// The editor displays the side outline before the six shades.
+				const int slot = from == 5 && i >= 4 ? (i == 4 ? 10 : i - 1) : i;
+				effect->SetColorPropertyValue(effect->GetColorPropertyItem(i).GetClass(), colors->NameAt(20 + slot));
+			}
+			line.ChangeTextFx(names[to]);
+			effect = line.GetTextFx();
+			for (int i = 0; i < effect->GetColorPropertyCount(); ++i)
+			{
+				const int slot = to == 5 && i >= 4 ? (i == 4 ? 10 : i - 1) : i;
+				const char symbol = expected[to][from][slot];
+				const int index = symbol >= 'a' ? 20 + symbol - 'a' : symbol - '0';
+				if (effect->GetColorPropertyItem(i).GetValue() != colors->NameAt(index))
+				{
+					printf("Custom transfer failed: %d to %d, slot %d\n", from, to, slot);
+					return false;
+				}
+			}
+		}
+	}
+
+	BannerLine line(L"", L"TEST", L"Arial", FontStyleRegular, L"Upper Left Block");
+	auto effect = line.GetTextFx();
+	effect->SetColorPropertyValue(ColorPropertyClass::Background, L"Black");
+	effect->SetColorPropertyValue(ColorPropertyClass::Face_Outline, L"White");
+	effect->SetColorPropertyValue(ColorPropertyClass::Sides, L"White");
+	for (auto name : { L"Two Outline Letters", L"Zoom Up", L"Balloon" })
+	{
+		auto target = App()->GetEffectTable()->LookupName(name)();
+		App()->GetColorSchemeTable()->Transfer(*effect, *target);
+		if (target->GetColorPropertyCount() == 11)
+		{
+			if (target->GetColorPropertyValue(ColorPropertyClass::String) != L"White")
+				return false;
+		}
+		else if (target->GetColorPropertyItem(std::wstring(name) == names[1] ? 3 : 4).GetValue() != L"Black")
+			return false;
+	}
+	printf("Passed 64 custom color transfers and contrast exceptions\n");
+	return true;
+}
+
 int main(int argc, char**)
 {
 	GdiPlusEngine engine;
@@ -801,6 +1018,8 @@ int main(int argc, char**)
 		if (!CheckBlendedPairs(png) || !weights)
 			return 1;
 	}
+	if (!baseline && (!CheckColorSets(effects, png) || !CheckCustomColors() || !CheckColorPicker()))
+		return 1;
 	if (!baseline && (!CheckPicker(png, effects) || !CheckMigration(png)))
 		return 1;
 	Bitmap output(600, baseline ? 120 : 120 * _countof(effects));

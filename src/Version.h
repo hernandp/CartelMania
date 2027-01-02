@@ -31,7 +31,7 @@
 
 // ---------------------------------------------------------------------------
 #define CMANIA_VERSION_MAJOR 0
-#define CMANIA_VERSION_MINOR 7
+#define CMANIA_VERSION_MINOR 8
 #define CMANIA_VERSION_REV   _REVPLACEHOLDER
 #define CMANIA_VERSION_BUILD _BUILDPLACEHOLDER
 

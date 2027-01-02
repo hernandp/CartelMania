@@ -40,6 +40,7 @@ public:
 	CManiaMainWnd*			GetMainWindow() const { return m_mainWindow.get(); }
 	Banner*					GetBanner() { return m_banner.get(); }
 	ColorTable*				GetColorTable() { return &m_colorTable; }
+	ColorSchemeTable*		GetColorSchemeTable() { return &m_colorSchemeTable; }
 	ShapeTable*				GetShapeTable() { return &m_shapeTable; }
 	EffectTable*			GetEffectTable() { return &m_effectTable;  }
 	const Gdiplus::Brush*	GetBrushFromColorTable(const std::wstring& name){ return m_colorTable.LookupName(name).get(); }

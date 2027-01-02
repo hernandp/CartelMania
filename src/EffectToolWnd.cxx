@@ -83,7 +83,7 @@ LRESULT EffectToolWnd::OnCommand(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL &
 		{
 			auto bannerLine = App()->GetMainWindow()->GetBannerLineFromSelState();
 			const int index = static_cast<int>(m_listbox.GetItemData(iSel));
-			bannerLine->SetTextFx(App()->GetEffectTable()->NameAt(index));
+			bannerLine->ChangeTextFx(App()->GetEffectTable()->NameAt(index));
 			App()->GetBanner()->Redraw();
 			App()->GetMainWindow()->NotifyActiveToolboxes(NOTIFY_ALL & ~NOTIFY_EFFECT);
 		}

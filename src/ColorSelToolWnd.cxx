@@ -32,7 +32,7 @@ const int MarginLeft = 16;
 const int MarginRight = 16;
 const int ControlVSpacing = 6;
 const int ControlHSpacing = 8;
-const int LabelWidth = 60;
+const int LabelWidth = 126;
 const int ComboWidth = 180;
 const int WindowMarginTop = 16;
 const int WindowMarginBottom = 16;
@@ -43,8 +43,32 @@ BOOL ColorSelectToolWnd::OnCreate(LPCREATESTRUCT lpcs)
 {
 	DefWindowProc();
 	SetClassLongPtr(m_hWnd, GCLP_HBRBACKGROUND, (LONG) COLOR_BTNFACE + 1);
+
+	m_schemeLabel.Create(*this, rcDefault, L"Color Set", WS_CHILD);
+	m_scheme.Create(*this, rcDefault, nullptr, WS_CHILD | WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST, 0, ColorSetId);
+	m_bothLines.Create(*this, rcDefault, L"Apply to both lines", WS_CHILD | WS_TABSTOP | BS_AUTOCHECKBOX, 0, BothLinesId);
+	HFONT font = (HFONT) GetStockObject(DEFAULT_GUI_FONT);
+	m_schemeLabel.SetFont(font);
+	m_scheme.SetFont(font);
+	m_bothLines.SetFont(font);
+
+	auto schemes = App()->GetColorSchemeTable();
+	for (int i = 0; i < schemes->GetCount(); ++i)
+		m_scheme.AddString(schemes->NameAt(i).c_str());
 	CreateControls();
 	return TRUE;
+}
+
+void ColorSelectToolWnd::RefreshScheme()
+{
+	auto effect = App()->GetMainWindow()->GetBannerLineFromSelState()->GetTextFx();
+	const int index = App()->GetColorSchemeTable()->Find(*effect);
+	const bool hasCustom = m_scheme.GetCount() > App()->GetColorSchemeTable()->GetCount();
+	if (index < 0 && !hasCustom)
+		m_scheme.InsertString(0, L"Custom");
+	else if (index >= 0 && hasCustom)
+		m_scheme.DeleteString(0);
+	m_scheme.SetCurSel(index < 0 ? 0 : index);
 }
 
 void ColorSelectToolWnd::CreateControls()
@@ -52,6 +76,12 @@ void ColorSelectToolWnd::CreateControls()
 	auto textrend = App()->GetMainWindow()->GetBannerLineFromSelState()->GetTextFx();
 
 	const int colPropCount = textrend->GetColorPropertyCount();
+	const bool twoLines = App()->GetBanner()->GetLayout() != BannerLayout::SingleLine;
+	const int extraRows = twoLines ? 2 : 1;
+	RefreshScheme();
+	if (!twoLines)
+		m_bothLines.SetCheck(BST_UNCHECKED);
+	m_bothLines.ShowWindow(twoLines ? SW_SHOW : SW_HIDE);
 	
 	for (int i = 0; i < colPropCount; ++i)
 	{
@@ -59,7 +89,7 @@ void ColorSelectToolWnd::CreateControls()
 		auto colorCombo = make_unique<CmColorComboBox>(App()->GetColorTable());
 
 		HWND hLabel = label.Create(*this, rcDefault, L"", WS_CHILD);
-		HWND hCombo = colorCombo->Create(*this, rcDefault, WS_CHILD);
+		HWND hCombo = colorCombo->Create(*this, rcDefault, WS_CHILD | WS_TABSTOP, FirstPropertyId + i);
 		XASSERT(hLabel != nullptr && hCombo != nullptr);
 
 		const auto property = textrend->GetColorPropertyItem(i);
@@ -73,14 +103,14 @@ void ColorSelectToolWnd::CreateControls()
 
 		label.SetWindowPos(NULL,
 			MarginLeft,
-			((ControlVSpacing + ComboHeight) * i) + WindowMarginTop,
+			((ControlVSpacing + ComboHeight) * (i + extraRows)) + WindowMarginTop,
 			LabelWidth,
 			ComboHeight,
 			SWP_NOZORDER | SWP_SHOWWINDOW);
 
 		colorCombo->SetWindowPos(NULL,
 			MarginLeft + LabelWidth + ControlHSpacing,
-			((ControlVSpacing + ComboHeight) * i) + WindowMarginTop,
+			((ControlVSpacing + ComboHeight) * (i + extraRows)) + WindowMarginTop,
 			ComboWidth,
 			6 * ComboHeight, // drop size
 			SWP_NOZORDER | SWP_SHOWWINDOW);
@@ -93,10 +123,18 @@ void ColorSelectToolWnd::CreateControls()
 		m_comboCtlList.push_back(move(colorCombo));
 	}
 		
+	const int comboLeft = MarginLeft + LabelWidth + ControlHSpacing;
+	m_schemeLabel.SetWindowPos(NULL, MarginLeft, WindowMarginTop, LabelWidth, ComboHeight,
+		SWP_NOZORDER | SWP_SHOWWINDOW);
+	m_scheme.SetWindowPos(NULL, comboLeft, WindowMarginTop, ComboWidth, 12 * ComboHeight,
+		SWP_NOZORDER | SWP_SHOWWINDOW);
+	m_bothLines.SetWindowPos(NULL, comboLeft, WindowMarginTop + ComboHeight + ControlVSpacing,
+		ComboWidth, ComboHeight, SWP_NOZORDER);
+
 	// Adjust window to contents
 
 	int cxVScroll = GetSystemMetrics(SM_CXVSCROLL);
-	int iTotalHeight = (colPropCount * (ControlVSpacing + ComboHeight) + WindowMarginTop);
+	int iTotalHeight = ((colPropCount + extraRows) * (ControlVSpacing + ComboHeight) + WindowMarginTop);
 
 	RECT rcDesiredClient{ 0, 0, MarginLeft + LabelWidth + ControlHSpacing + ComboWidth + cxVScroll,
 		iTotalHeight + WindowMarginBottom };
@@ -132,20 +170,52 @@ void ColorSelectToolWnd::UpdateUI()
 
 LRESULT ColorSelectToolWnd::OnCommand(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL &bHandled)
 {
-	if (HIWORD(wParam) == CBN_SELCHANGE)
+	auto banner = App()->GetBanner();
+	auto line = App()->GetMainWindow()->GetBannerLineFromSelState();
+	auto effect = line->GetTextFx();
+	if ((HWND) lParam == m_scheme.m_hWnd)
 	{
-		for (auto& comboBox : m_comboCtlList)
-		{
-			ColorPropertyClass colorPropClass = (ColorPropertyClass) comboBox->GetTag().intVal;
-			wstring colorValue = comboBox->GetCurSelColorName();
+		// SELENDOK also fires when reselecting the same set for both lines.
+		if (HIWORD(wParam) != CBN_SELENDOK)
+			return 0L;
 
-			auto textrend = App()->GetMainWindow()->GetBannerLineFromSelState()->GetTextFx();
-			textrend->SetColorPropertyValue(colorPropClass, colorValue);
+		auto schemes = App()->GetColorSchemeTable();
+		const int offset = m_scheme.GetCount() - schemes->GetCount();
+		const int index = m_scheme.GetCurSel() - offset;
+		if (index < 0 || index >= schemes->GetCount())
+		{
+			RefreshScheme();
+			return 0L;
 		}
 
-		App()->GetBanner()->RegenPathAndRedraw();
+		TextFx* other = nullptr;
+		if (banner->GetLayout() != BannerLayout::SingleLine && m_bothLines.GetCheck() == BST_CHECKED)
+		{
+			auto second = line == banner->GetTopLine() ? banner->GetBottomLine() : banner->GetTopLine();
+			other = second->GetTextFx();
+		}
+		schemes->Apply(index, *effect, other);
+		RefreshScheme();
+		for (auto& combo : m_comboCtlList)
+		{
+			auto id = static_cast<ColorPropertyClass>(combo->GetTag().intVal);
+			combo->SetCurSelByColorName(effect->GetColorPropertyValue(id));
+		}
+		banner->RegenPathAndRedraw();
 	}
-
+	else if (HIWORD(wParam) == CBN_SELCHANGE)
+	{
+		for (auto& combo : m_comboCtlList)
+		{
+			if (combo->m_hWnd != (HWND) lParam || combo->GetCurSel() == CB_ERR)
+				continue;
+			auto id = static_cast<ColorPropertyClass>(combo->GetTag().intVal);
+			effect->SetColorPropertyValue(id, combo->GetCurSelColorName());
+			RefreshScheme();
+			banner->RegenPathAndRedraw();
+			break;
+		}
+	}
 	return 0L;
 }
 

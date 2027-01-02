@@ -18,15 +18,24 @@
 
 *****************************************************************************/
 #pragma once
-#include "ColorProps.h"
 #include <vector>
+
+class TextFx;
+
+enum class ColorLayout
+{
+	Basic, TwoOutline, Vibes, ThreeLayer, Paired, Shaded, Perspective, Balloon, Count
+};
+
+using ColorRow = std::vector<unsigned char>;
 
 class ColorScheme
 {
 public:
-	explicit ColorScheme(const std::wstring& name) : m_name(name) {}
+	ColorRow rows[static_cast<int>(ColorLayout::Count)];
 
-private:
-	std::wstring				m_name;
-	std::vector<ColorProperty>	m_palette;
+	const ColorRow& GetRow(ColorLayout layout) const
+	{
+		return rows[static_cast<int>(layout)];
+	}
 };
