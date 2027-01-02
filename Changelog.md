@@ -1,5 +1,20 @@
 # CartelMania changelog
 
+## 0.8 — Unreleased
+
+### Added
+
+- Added all 134 DOS BannerMania Color Sets to the Colors tool. Apply a set
+  to the selected line or both lines of a two-line banner.
+
+### Changed
+
+- New banners start with the Blue Color Set. When you switch text effects,
+  CartelMania uses the selected set's colors for the new effect or transfers
+  custom colors according to BannerMania's rules.
+- **File compatibility:** CartelMania 0.8 reads and writes only version 3
+  of the `.cmania` XML format. It cannot open banners saved by earlier versions.
+
 ## 0.7 — Unreleased
 
 ### Added
