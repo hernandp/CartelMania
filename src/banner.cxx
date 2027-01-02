@@ -291,15 +291,14 @@ static bool MigrateEffect(pugi::xml_node effect)
 	{
 		if (original == wstring(L"Block ") + direction.second)
 		{
-			using C = ColorPropertyClass;
-			AddDefaultColor(effect, C::Face, L"Violet");
-			AddDefaultColor(effect, C::Face_Outline, L"Black");
-			AddDefaultColor(effect, C::Shade_1, L"Orange 1");
-			AddDefaultColor(effect, C::Shade_2, L"Orange 2");
-			AddDefaultColor(effect, C::Shade_3, L"Orange 3");
-			AddDefaultColor(effect, C::Shade_4, L"Orange 4");
-			AddDefaultColor(effect, C::Shade_5, L"Orange 5 Pure");
-			AddDefaultColor(effect, C::Shade_6, L"Orange 6");
+			AddDefaultColor(effect, ColorPropertyClass::Face, L"Violet");
+			AddDefaultColor(effect, ColorPropertyClass::Face_Outline, L"Black");
+			AddDefaultColor(effect, ColorPropertyClass::Shade_1, L"Orange 1");
+			AddDefaultColor(effect, ColorPropertyClass::Shade_2, L"Orange 2");
+			AddDefaultColor(effect, ColorPropertyClass::Shade_3, L"Orange 3");
+			AddDefaultColor(effect, ColorPropertyClass::Shade_4, L"Orange 4");
+			AddDefaultColor(effect, ColorPropertyClass::Shade_5, L"Orange 5 Pure");
+			AddDefaultColor(effect, ColorPropertyClass::Shade_6, L"Orange 6");
 			effect.append_attribute(L"Direction").set_value(direction.second);
 			return name.set_value(L"Shaded Block");
 		}

@@ -22,6 +22,10 @@
 #include <unordered_map>
 #include <cwchar>
 
+class ColorProperty;
+
+using ColorPropertyList = std::vector<ColorProperty>;
+
 enum class ColorPropertyClass
 {
 	Background,
@@ -151,7 +155,5 @@ private:
 	ColorPropertyClass  m_class;
 	std::wstring		m_value;
 };
-
-using ColorPropertyList = std::vector<ColorProperty>;
 
 // ----------------------------------------------------------------------------

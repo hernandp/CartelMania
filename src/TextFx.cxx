@@ -30,6 +30,8 @@
 using namespace Gdiplus;
 using namespace std;
 
+using LetterProfile = map<int, pair<REAL, REAL>>;
+
 extern AppSettings g_globalSettings;
 
 //-----------------------------------------------------------------------------
@@ -651,8 +653,6 @@ void TextFxPerspective::DrawLine(BannerLine& line, Graphics& gr, const RectF& li
 //-----------------------------------------------------------------------------
 
 // Sample both edges at each height so short letters can tuck under a T.
-using LetterProfile = map<int, pair<REAL, REAL>>;
-
 static LetterProfile MeasureLetter(GraphicsPath& glyph)
 {
 	LetterProfile edges;
@@ -1133,7 +1133,6 @@ static void PlaceLetter(GraphicsPath& glyph, REAL height, REAL limit, REAL capHe
 
 static void AddPanel(DecorationPath& drawing, GraphicsPath& glyph, REAL x, bool odd, REAL capHeight)
 {
-	using C = ColorPropertyClass;
 	GraphicsPath panel;
 	panel.AddRectangle(RectF(-32, -32, 64, 64));
 	PlaceLetter(glyph, 38, 44, capHeight, false);
@@ -1142,14 +1141,13 @@ static void AddPanel(DecorationPath& drawing, GraphicsPath& glyph, REAL x, bool 
 	fold.Shear(0, odd ? 0.3125f : -0.3125f);
 	panel.Transform(&fold);
 	glyph.Transform(&fold);
-	drawing.Add(panel, C::Accordion, C::Accordion_Outline);
-	drawing.Add(glyph, C::Face, C::Face_Outline);
+	drawing.Add(panel, ColorPropertyClass::Accordion, ColorPropertyClass::Accordion_Outline);
+	drawing.Add(glyph, ColorPropertyClass::Face, ColorPropertyClass::Face_Outline);
 }
 
 static void AddBalloon(DecorationPath& drawing, GraphicsPath& glyph, REAL x, size_t index, REAL capHeight)
 {
-	using C = ColorPropertyClass;
-	const C colors[] = { C::Balloon_1, C::Balloon_2, C::Balloon_3 };
+	const ColorPropertyClass colors[] = { ColorPropertyClass::Balloon_1, ColorPropertyClass::Balloon_2, ColorPropertyClass::Balloon_3 };
 	Matrix position;
 	position.Translate(x + 44, index % 2 ? 25.0f : 0.0f);
 
@@ -1161,7 +1159,7 @@ static void AddBalloon(DecorationPath& drawing, GraphicsPath& glyph, REAL x, siz
 	body.AddBezier(-43, 43, -43, 19, -24, 0, 0, 0);
 	body.CloseFigure();
 	body.Transform(&position);
-	drawing.Add(body, colors[index % 3], C::Balloon_Outline);
+	drawing.Add(body, colors[index % 3], ColorPropertyClass::Balloon_Outline);
 
 	GraphicsPath knot;
 	knot.AddBezier(0, 108, -5, 105, -10, 107, -12, 114);
@@ -1170,26 +1168,26 @@ static void AddBalloon(DecorationPath& drawing, GraphicsPath& glyph, REAL x, siz
 	knot.AddBezier(12, 114, 10, 107, 5, 105, 0, 108);
 	knot.CloseFigure();
 	knot.Transform(&position);
-	drawing.Add(knot, C::Background, C::String);
+	drawing.Add(knot, ColorPropertyClass::Background, ColorPropertyClass::String);
 
 	GraphicsPath thread;
 	thread.AddLine(0, 109, 0, 172);
 	thread.Transform(&position);
-	drawing.Add(thread, C::String, C::String);
+	drawing.Add(thread, ColorPropertyClass::String, ColorPropertyClass::String);
 
 	PlaceLetter(glyph, 65, 66, capHeight, true);
 	Matrix center;
 	center.Translate(0, 43);
 	glyph.Transform(&center);
 	glyph.Transform(&position);
-	drawing.Add(glyph, C::Face, C::Face_Outline);
+	drawing.Add(glyph, ColorPropertyClass::Face, ColorPropertyClass::Face_Outline);
 
 	GraphicsPath highlight;
 	highlight.AddBezier(13, 8, 23, 8, 27, 10, 28, 21);
 	highlight.AddLine(28, 21, 15, 19);
 	highlight.CloseFigure();
 	highlight.Transform(&position);
-	drawing.Add(highlight, C::Highlight, C::Highlight_Outline);
+	drawing.Add(highlight, ColorPropertyClass::Highlight, ColorPropertyClass::Highlight_Outline);
 }
 
 void TextFxDecorated::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect)

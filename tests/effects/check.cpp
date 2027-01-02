@@ -472,24 +472,23 @@ bool CheckCharacters(const wchar_t* name)
 
 bool CheckDecoration(const wchar_t* name, bool balloon)
 {
-	using C = ColorPropertyClass;
 	Banner banner;
 	auto line = banner.GetTopLine();
 	line->SetText(L"II II");
 	line->SetTextFx(name);
 	auto fx = line->GetTextFx();
-	fx->SetColorPropertyValue(C::Face, L"Black");
+	fx->SetColorPropertyValue(ColorPropertyClass::Face, L"Black");
 	if (balloon)
 	{
-		fx->SetColorPropertyValue(C::Balloon_1, L"Red");
-		fx->SetColorPropertyValue(C::Balloon_2, L"Aqua");
-		fx->SetColorPropertyValue(C::Balloon_3, L"Blue 5 Pure");
-		fx->SetColorPropertyValue(C::Balloon_Outline, L"Dark Red");
-		fx->SetColorPropertyValue(C::Highlight, L"Green 4");
-		fx->SetColorPropertyValue(C::String, L"Blue 5 Pure");
+		fx->SetColorPropertyValue(ColorPropertyClass::Balloon_1, L"Red");
+		fx->SetColorPropertyValue(ColorPropertyClass::Balloon_2, L"Aqua");
+		fx->SetColorPropertyValue(ColorPropertyClass::Balloon_3, L"Blue 5 Pure");
+		fx->SetColorPropertyValue(ColorPropertyClass::Balloon_Outline, L"Dark Red");
+		fx->SetColorPropertyValue(ColorPropertyClass::Highlight, L"Green 4");
+		fx->SetColorPropertyValue(ColorPropertyClass::String, L"Blue 5 Pure");
 	}
 	else
-		fx->SetColorPropertyValue(C::Accordion, L"Red");
+		fx->SetColorPropertyValue(ColorPropertyClass::Accordion, L"Red");
 
 	const wchar_t* file = balloon ? L"obj/effects/balloon.cmania" : L"obj/effects/accordion.cmania";
 	Banner loaded;

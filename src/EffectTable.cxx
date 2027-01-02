@@ -52,13 +52,12 @@ void EffectTable::Init()
 	m_table.push_back(make_pair(L"Lower Right Block",	[] { return make_unique<TextFxBlock>(BlockDirection::BottomRight, TextFxBlock::Style::Solid); }));
 	m_table.push_back(make_pair(L"Lower Left Block",	[] { return make_unique<TextFxBlock>(BlockDirection::BottomLeft, TextFxBlock::Style::Solid); }));
 	m_table.push_back(make_pair(L"Shaded Block",		[] { return make_unique<TextFxBlock>(BlockDirection::TopLeft, TextFxBlock::Style::Shaded); }));
-	using Mode = TextFxPerspective::Mode;
-	m_table.push_back(make_pair(L"Vanishing Up",		[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Up, Mode::Vanishing); }));
-	m_table.push_back(make_pair(L"Vanishing Down",	[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Down, Mode::Vanishing); }));
+	m_table.push_back(make_pair(L"Vanishing Up",		[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Up, TextFxPerspective::Mode::Vanishing); }));
+	m_table.push_back(make_pair(L"Vanishing Down",	[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Down, TextFxPerspective::Mode::Vanishing); }));
 	m_table.push_back(make_pair(L"Perspective Up",	[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Up); }));
 	m_table.push_back(make_pair(L"Perspective Down",	[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Down); }));
-	m_table.push_back(make_pair(L"Zoom Up",			[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Up, Mode::Zoom); }));
-	m_table.push_back(make_pair(L"Zoom Down",			[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Down, Mode::Zoom); }));
+	m_table.push_back(make_pair(L"Zoom Up",			[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Up, TextFxPerspective::Mode::Zoom); }));
+	m_table.push_back(make_pair(L"Zoom Down",			[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Down, TextFxPerspective::Mode::Zoom); }));
 	m_table.push_back(make_pair(L"Baseline Shadow",	[] { return make_unique<TextFxShadow>(ShadowType::Baseline); }));
 	m_table.push_back(make_pair(L"Rear Shadow (DOS)",	[] { return make_unique<TextFxShadow>(ShadowType::DosRear); }));
 	m_table.push_back(make_pair(L"Fore Shadow (DOS)",	[] { return make_unique<TextFxShadow>(ShadowType::DosFore); }));
