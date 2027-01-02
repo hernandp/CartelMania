@@ -61,10 +61,10 @@ effect. For custom colors, CartelMania follows BannerMania's
 
 ### Printing across sheets
 
-The dotted lines on the canvas mark the page breaks. This birthday banner
-spans four sheets. Enable **EasyGlue** to leave room to join the sheets.
+The dotted line marks the page break. This banner uses **New Year's 1** and
+spans two sheets. Enable **EasyGlue** to leave room to join the sheets.
 
-![Happy Birthday banner in the editor with three dotted page breaks](README.res/printing.png)
+![Two-line banner across two sheets with 2027 above Happy New Year!](README.res/printing.png)
 
 ## Build from source
 
