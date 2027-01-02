@@ -26,6 +26,7 @@ class ColorSchemeTable : public NamedTable<ColorSchemeTable, ColorScheme>
 public:
 	void Init();
 	int Find(TextFx& effect);
+	void ApplyDefault(TextFx& effect);
 	void Apply(int index, TextFx& effect, TextFx* other = nullptr);
 	void Transfer(TextFx& source, TextFx& destination);
 };

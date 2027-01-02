@@ -24,21 +24,12 @@
 
 using namespace std;
 
-// The editor lists some outlines beside their fill. The DOS rows put
-// the face outline in slot four and the shaded side outline last.
-static ColorPropertyList OrderedProperties(TextFx& effect)
-{
-	ColorPropertyList props;
-	for (int i = 0; i < effect.GetColorPropertyCount(); ++i)
-		props.push_back(effect.GetColorPropertyItem(i));
-
-	if (props.at(3).GetClass() == ColorPropertyClass::Shadow)
-		rotate(props.begin() + 3, props.end() - 1, props.end());
-	if (props.size() == 11 && props[4].GetClass() == ColorPropertyClass::Side_Outline)
-		rotate(props.begin() + 4, props.begin() + 5, props.end());
-	return props;
-}
-
+// A color layout defines the number and order of color slots shared by a
+// group of effects. Each color scheme supplies one row of colors per layout.
+// LayoutOf selects the row format from the effect's properties in DOS order.
+// Each case is a property count. Four properties identify Basic and six
+// identify Paired. For counts of 5, 8 or 11, two layouts share the same
+// count, so the property class at a distinguishing slot selects between them.
 static ColorLayout LayoutOf(const ColorPropertyList& props)
 {
 	switch (props.size())
@@ -76,7 +67,7 @@ static void ApplyProperties(TextFx& effect, const ColorPropertyList& props)
 
 int ColorSchemeTable::Find(TextFx& effect)
 {
-	const auto props = OrderedProperties(effect);
+	const auto& props = effect.GetColorProperties();
 	const auto layout = LayoutOf(props);
 	auto colors = App()->GetColorTable();
 	ColorRow row;
@@ -98,21 +89,37 @@ int ColorSchemeTable::Find(TextFx& effect)
 	return -1;
 }
 
+void ColorSchemeTable::ApplyDefault(TextFx& effect)
+{
+	// BannerMania starts with the Blue color set on a color display.
+	auto props = effect.GetColorProperties();
+	SetRow(props, LookupName(L"Blue"));
+	ApplyProperties(effect, props);
+}
+
 void ColorSchemeTable::Apply(int index, TextFx& effect, TextFx* other)
 {
 	const auto& scheme = ObjectAt(index);
-	auto first = OrderedProperties(effect);
+	auto first = effect.GetColorProperties();
 	SetRow(first, scheme);
 	if (other)
 	{
-		auto second = OrderedProperties(*other);
+		auto second = other->GetColorProperties();
 		SetRow(second, scheme);
 		ApplyProperties(*other, second);
 	}
 	ApplyProperties(effect, first);
 }
 
-// See docs/dos-color-sets.md for the DOS slot order and early returns.
+// Carry custom colors across an effect change when no preset matches.
+// These rules were reverse engineered from the original BANNER.EXE.
+// Slots are positions in the DOS property order for each layout. Matching
+// layouts copy every slot. Different layouts copy the first four by position,
+// then map fills and outlines according to the source and target layouts.
+// For example, Shaded Block shades 1, 3 and 5 become Balloon colors 1, 2
+// and 3. In reverse, each balloon color fills two consecutive shades.
+// Unmapped slots keep the preset values supplied by the caller.
+// See docs/dos-color-sets.md for the full mapping and contrast exceptions.
 static void TransferCustom(const ColorPropertyList& source, ColorPropertyList& target)
 {
 	const auto from = LayoutOf(source);
@@ -202,10 +209,10 @@ void ColorSchemeTable::Transfer(TextFx& source, TextFx& destination)
 		return;
 	}
 
-	auto target = OrderedProperties(destination);
+	auto target = destination.GetColorProperties();
 	// DOS seeds unassigned custom slots from the fifth preset.
 	SetRow(target, ObjectAt(4));
-	TransferCustom(OrderedProperties(source), target);
+	TransferCustom(source.GetColorProperties(), target);
 	ApplyProperties(destination, target);
 }
 

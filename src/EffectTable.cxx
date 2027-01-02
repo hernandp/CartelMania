@@ -33,7 +33,7 @@ void EffectTable::Init()
 
 	dprintf(L"Initializing Effect Table...\n");
 
-	m_table.push_back(make_pair(L"Solid",				[] { return make_unique<TextFxSolid>(); }));
+	m_table.push_back(make_pair(L"Plain",				[] { return make_unique<TextFxSolid>(); }));
 	m_table.push_back(make_pair(L"Thick Outline",		[] { return make_unique<TextFxSolid>(TextFxSolid::Style::ThickOutline); }));
 	m_table.push_back(make_pair(L"Italic",				[] { return make_unique<TextFxSolid>(TextFxSolid::Style::Italic); }));
 	m_table.push_back(make_pair(L"Blended",			[] { return make_unique<TextFxBlend>(); }));
@@ -59,8 +59,8 @@ void EffectTable::Init()
 	m_table.push_back(make_pair(L"Zoom Up",			[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Up, TextFxPerspective::Mode::Zoom); }));
 	m_table.push_back(make_pair(L"Zoom Down",			[] { return make_unique<TextFxPerspective>(PerspectiveDirection::Down, TextFxPerspective::Mode::Zoom); }));
 	m_table.push_back(make_pair(L"Baseline Shadow",	[] { return make_unique<TextFxShadow>(ShadowType::Baseline); }));
-	m_table.push_back(make_pair(L"Rear Shadow (DOS)",	[] { return make_unique<TextFxShadow>(ShadowType::DosRear); }));
-	m_table.push_back(make_pair(L"Fore Shadow (DOS)",	[] { return make_unique<TextFxShadow>(ShadowType::DosFore); }));
+	m_table.push_back(make_pair(L"Rear Shadow",	[] { return make_unique<TextFxShadow>(ShadowType::DosRear); }));
+	m_table.push_back(make_pair(L"Fore Shadow",	[] { return make_unique<TextFxShadow>(ShadowType::DosFore); }));
 	m_table.push_back(make_pair(L"Wacky",				[] { return make_unique<TextFxCharacters>(TextFxCharacters::Mode::Wacky); }));
 	m_table.push_back(make_pair(L"Rolling",			[] { return make_unique<TextFxCharacters>(TextFxCharacters::Mode::Rolling); }));
 	m_table.push_back(make_pair(L"Staggered",			[] { return make_unique<TextFxCharacters>(TextFxCharacters::Mode::Staggered); }));

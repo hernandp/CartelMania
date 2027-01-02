@@ -26,8 +26,8 @@
 #define X_TO_STR(A) #A
 #define TO_STR(A) X_TO_STR(A)
 
-#define _REVPLACEHOLDER   212
-#define _BUILDPLACEHOLDER 1069
+#define _REVPLACEHOLDER   3652
+#define _BUILDPLACEHOLDER 759
 
 // ---------------------------------------------------------------------------
 #define CMANIA_VERSION_MAJOR 0

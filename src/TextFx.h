@@ -53,10 +53,7 @@ enum class PerspectiveDirection { Down, Up };
 class TextFx
 {
 public:
-	TextFx()
-	{
-		AddColorPropDefault();
-	}
+	TextFx();
 
 	virtual void DrawLine(BannerLine& line, Gdiplus::Graphics& gr,
 		                  const Gdiplus::RectF& rect) = 0;
@@ -64,11 +61,11 @@ public:
 
 	void			SetColorPropertyValue(ColorPropertyClass id, std::wstring colorName);
 	std::wstring	GetColorPropertyValue(ColorPropertyClass id);
+	const ColorPropertyList& GetColorProperties() const { return m_colorPropList; }
 	int				GetColorPropertyCount() const { return static_cast<int>(m_colorPropList.size()); }
 	ColorProperty	GetColorPropertyItem(int index) const { return m_colorPropList[index]; }
 
 protected:
-	void			AddColorPropDefault();
 	void			DrawLineBackground(Gdiplus::Graphics & gr, const Gdiplus::RectF & lineRect);
 
 	void			FitFace(Gdiplus::GraphicsPath& path, const Gdiplus::RectF& rect, float width);
@@ -94,7 +91,7 @@ public:
 
 	explicit TextFxSolid(Style style = Style::Plain) : m_style(style)
 	{
-		m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline, L"Black");
+		m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline);
 	};
 	virtual void DrawLine(BannerLine& line, Gdiplus::Graphics& gr, const Gdiplus::RectF& rect) override;
 protected:
@@ -111,7 +108,7 @@ class TextFxCharacters : public TextFxSolid
 public:
 	enum class Mode { Wacky, Rolling, Staggered, Vertical };
 
-	explicit TextFxCharacters(Mode mode);
+	explicit TextFxCharacters(Mode mode) : m_mode(mode) {}
 	virtual void DrawLine(BannerLine& line, Gdiplus::Graphics& gr, const Gdiplus::RectF& rect) override;
 
 private:
@@ -125,8 +122,6 @@ public:
 	enum class Style { Solid, Shaded };
 
 	TextFxBlock(BlockDirection blockDir, Style style);
-	BlockDirection GetDirection() const { return m_blockDir; }
-	void SetDirection(BlockDirection direction) { m_blockDir = direction; }
 	virtual void DrawLine(BannerLine& line, Gdiplus::Graphics& gr, const Gdiplus::RectF& rect) override;
 private:
 	BlockDirection m_blockDir;
@@ -186,9 +181,8 @@ class TextFxTwoOutlines : public TextFx
 public:
 	explicit TextFxTwoOutlines(OutlineMode mode) : m_mode(mode)
 	{
-		m_colorPropList.emplace_back(ColorPropertyClass::Outer_Outline, L"Aqua");
-		m_colorPropList.emplace_back(ColorPropertyClass::Inner_Outline, L"Yellow 2");
-		SetColorPropertyValue(ColorPropertyClass::Face, L"Orange 2");
+		m_colorPropList.emplace_back(ColorPropertyClass::Outer_Outline);
+		m_colorPropList.emplace_back(ColorPropertyClass::Inner_Outline);
 	}
 	virtual void DrawLine(BannerLine& line, Gdiplus::Graphics& gr, const Gdiplus::RectF& rect) override;
 private:
@@ -202,12 +196,11 @@ class TextFxVibes : public TextFx
 public:
 	TextFxVibes()
 	{
-		SetColorPropertyValue(ColorPropertyClass::Face, L"Black");
-		m_colorPropList.emplace_back(ColorPropertyClass::Outermost_Outline, L"Blue 5 Pure");
-		m_colorPropList.emplace_back(ColorPropertyClass::Outline_2, L"Black");
-		m_colorPropList.emplace_back(ColorPropertyClass::Outline_3, L"Blue 5 Pure");
-		m_colorPropList.emplace_back(ColorPropertyClass::Outline_4, L"Black");
-		m_colorPropList.emplace_back(ColorPropertyClass::Innermost_Outline, L"Blue 5 Pure");
+		m_colorPropList.emplace_back(ColorPropertyClass::Outermost_Outline);
+		m_colorPropList.emplace_back(ColorPropertyClass::Outline_2);
+		m_colorPropList.emplace_back(ColorPropertyClass::Outline_3);
+		m_colorPropList.emplace_back(ColorPropertyClass::Outline_4);
+		m_colorPropList.emplace_back(ColorPropertyClass::Innermost_Outline);
 	}
 	virtual void DrawLine(BannerLine& line, Gdiplus::Graphics& gr, const Gdiplus::RectF& rect) override;
 };

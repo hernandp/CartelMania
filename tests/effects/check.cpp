@@ -105,7 +105,14 @@ bool CheckBandsAndLayers(const wchar_t* name)
 	const bool three = line->GetTextFxName() == L"Three Layer";
 	const bool deep = line->GetTextFxName() == L"Deep Layer";
 	if (vibes)
+	{
 		fx->SetColorPropertyValue(ColorPropertyClass::Face, L"Red");
+		fx->SetColorPropertyValue(ColorPropertyClass::Outermost_Outline, L"Blue 5 Pure");
+		fx->SetColorPropertyValue(ColorPropertyClass::Outline_2, L"Black");
+		fx->SetColorPropertyValue(ColorPropertyClass::Outline_3, L"Blue 5 Pure");
+		fx->SetColorPropertyValue(ColorPropertyClass::Outline_4, L"Black");
+		fx->SetColorPropertyValue(ColorPropertyClass::Innermost_Outline, L"Blue 5 Pure");
+	}
 	else
 	{
 		fx->SetColorPropertyValue(ColorPropertyClass::Front_Face, L"Red");
@@ -172,7 +179,14 @@ bool CheckBlock(const wchar_t* name, bool left, bool up, bool shaded)
 	fx->SetColorPropertyValue(ColorPropertyClass::Face_Outline, L"Black");
 	fx->SetColorPropertyValue(ColorPropertyClass::Side_Outline, L"Black");
 	if (shaded)
+	{
 		fx->SetColorPropertyValue(ColorPropertyClass::Shade_1, L"Aqua");
+		fx->SetColorPropertyValue(ColorPropertyClass::Shade_2, L"Green 6");
+		fx->SetColorPropertyValue(ColorPropertyClass::Shade_3, L"Blue 6");
+		fx->SetColorPropertyValue(ColorPropertyClass::Shade_4, L"Purple 5 Pure");
+		fx->SetColorPropertyValue(ColorPropertyClass::Shade_5, L"Dark Red");
+		fx->SetColorPropertyValue(ColorPropertyClass::Shade_6, L"Black");
+	}
 	else
 		fx->SetColorPropertyValue(ColorPropertyClass::Sides, L"Aqua");
 
@@ -298,7 +312,7 @@ bool RenderBlocks(const wchar_t* const* names, int count, const wchar_t* file, c
 	gr.Clear(Color::White);
 	gr.SetSmoothingMode(SmoothingModeAntiAlias);
 	gr.TranslateTransform(7, 11);
-	BannerLine line(L"", L"Block", L"Arial", FontStyleBold, L"Solid");
+	BannerLine line(L"", L"Block", L"Arial", FontStyleBold, L"Plain");
 	for (int i = 0; i < count; ++i)
 	{
 		line.SetTextFx(names[i]);
@@ -581,139 +595,53 @@ bool CheckPicker(const CLSID& png, const wchar_t* const (&effects)[34])
 	{
 		const int index = static_cast<int>(list.GetItemData(row));
 		const auto& name = table->NameAt(index);
-		const wchar_t* label = effects[row];
-		if (row == 0)
-			label = L"Plain";
-		else if (row == 26)
-			label = L"Rear Shadow";
-		else if (row == 27)
-			label = L"Fore Shadow";
 		line->SetTextFx(effects[row]);
 		picker.UpdateUI();
-		ok = name == effects[row] && list.FindStringExact(-1, label) == row && list.GetCurSel() == row;
+		ok = name == effects[row] && list.FindStringExact(-1, effects[row]) == row && list.GetCurSel() == row;
 	}
 	ok = ok && table->GetCount() == 34;
-	line->SetTextFx(L"Solid");
+	line->SetTextFx(L"Plain");
 	picker.DestroyWindow();
 	printf("Picker: %d rows, %s\n", count, ok ? "passed" : "failed");
 	return ok;
 }
 
-bool CheckMigration(const CLSID& png)
+bool CheckDocumentFormat(const wchar_t* const (&effects)[34])
 {
-	const wchar_t* names[] = {
-		L"Two Outline Letters", L"Rear Shadow (DOS)", L"Fore Shadow (DOS)",
-		L"Shaded Block", L"Shaded Block", L"Shaded Block", L"Shaded Block", L"Solid"
-	};
-	const BlockDirection directions[] = { BlockDirection::TopLeft, BlockDirection::TopRight,
-		BlockDirection::BottomLeft, BlockDirection::BottomRight };
-	Bitmap output(450, 800);
-	Graphics gr(&output);
-	gr.SetSmoothingMode(SmoothingModeAntiAlias);
-	for (int i = 0; i < 4; ++i)
-	{
-		const auto file = L"tests/effects/version1-" + std::to_wstring(i) + L".cmania";
-		const auto saved = L"obj/effects/version2-" + std::to_wstring(i) + L".cmania";
-		Banner migrated, reopened;
-		ptrdiff_t error = 0;
-		pugi::xml_document before, after;
-		if (!before.load_file(file.c_str()) || !migrated.Deserialize(file, error) ||
-			!migrated.Serialize(saved) || !after.load_file(saved.c_str()) ||
-			after.document_element().attribute(L"version").as_int() != 2 ||
-			!reopened.Deserialize(saved, error))
-			return false;
-
-		for (int j = 0; j < 2; ++j)
-		{
-			const int index = 2 * i + j;
-			auto line = j ? reopened.GetBottomLine() : reopened.GetTopLine();
-			if (line->GetTextFxName() != names[index])
-				return false;
-			if (index >= 3 && index <= 6)
-			{
-				auto block = dynamic_cast<TextFxBlock*>(line->GetTextFx());
-				if (!block || block->GetDirection() != directions[index - 3])
-					return false;
-			}
-			auto old = before.document_element().child(j ? L"BottomLine" : L"TopLine").child(L"Effect");
-			for (auto color : old.children(L"ColorProperty"))
-			{
-				ColorPropertyClass id;
-				if (!ColorPropertyClassFromW(color.attribute(L"class").value(), id) ||
-					line->GetTextFx()->GetColorPropertyValue(id) != color.attribute(L"value").value())
-					return false;
-			}
-			line->DrawOn(gr, RectF(0, 0, 449, 99));
-			gr.TranslateTransform(0, 100);
-		}
-		// Unknown versions and directions must not overwrite the active banner.
-		auto root = after.document_element();
-		root.attribute(L"version").set_value(3);
-		if (!after.save_file(saved.c_str()) || reopened.Deserialize(saved, error))
-			return false;
-		root.attribute(L"version").set_value(2);
-		if (i == 2)
-		{
-			root.child(L"BottomLine").child(L"Effect").attribute(L"Direction").set_value(L"invalid");
-			if (!after.save_file(saved.c_str()) || reopened.Deserialize(saved, error))
-				return false;
-		}
-		if (!reopened.Serialize(saved) || reopened.GetTopLine()->GetTextFxName() != names[2 * i])
-			return false;
-	}
-	// Older files may omit colors. Defaults must come from the source effect.
-	const wchar_t* partial = L"obj/effects/partial.cmania";
-	pugi::xml_document doc;
-	if (!doc.load_file(L"tests/effects/version1-1.cmania"))
-		return false;
-	for (auto tag : { L"TopLine", L"BottomLine" })
-	{
-		auto effect = doc.document_element().child(tag).child(L"Effect");
-		while (effect.first_child())
-			effect.remove_child(effect.first_child());
-	}
-	Banner banner;
-	ptrdiff_t error = 0;
-	if (!doc.save_file(partial) || !banner.Deserialize(partial, error) ||
-		banner.GetTopLine()->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Shadow) != L"Black" ||
-		banner.GetBottomLine()->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Shade_3) != L"Orange 3")
-		return false;
-
-	// Reusing the same Banner for an unaffected file must reset its version.
-	Banner plain;
-	if (!plain.Serialize(partial) || !banner.Deserialize(partial, error) || !banner.Serialize(partial) ||
-		!doc.load_file(partial) || doc.document_element().attribute(L"version").as_int() != 1)
-		return false;
-
-	printf("Passed seven version 1 effect migrations\n");
-	return output.Save(L"obj/effects/migrated.png", &png) == Ok;
-}
-
-bool CheckFontWeight()
-{
-	const wchar_t* file = L"obj/effects/weight.cmania";
+	const wchar_t* file = L"obj/effects/format.cmania";
 	ptrdiff_t error = 0;
 	Banner banner, loaded;
-	for (int version = 1; version <= 2; ++version)
+	pugi::xml_document xml;
+	for (int i = 0; i < 34; ++i)
 	{
-		if (version == 2 && !banner.Deserialize(L"tests/effects/version1-2.cmania", error))
+		const bool bold = i % 2 != 0;
+		banner.GetTopLine()->SetTextFx(effects[i]);
+		banner.GetTopLine()->SetFontStyleBold(bold);
+		banner.GetBottomLine()->SetFontStyleBold(!bold);
+		if (!banner.Serialize(file) || !xml.load_file(file))
 			return false;
-		for (int bold = 0; bold < 2; ++bold)
-		{
-			banner.GetTopLine()->SetFontStyleBold(bold != 0);
-			banner.GetBottomLine()->SetFontStyleBold(bold == 0);
-			pugi::xml_document xml;
-			if (!banner.Serialize(file) || !xml.load_file(file) ||
-				xml.document_element().attribute(L"version").as_int() != version ||
-				!loaded.Deserialize(file, error) ||
-				loaded.GetTopLine()->IsFontStyleBold() != (bold != 0) ||
-				loaded.GetBottomLine()->IsFontStyleBold() != (bold == 0))
-				return false;
-		}
+		auto root = xml.document_element();
+		auto name = root.child(L"TopLine").child(L"Effect").attribute(L"Name");
+		if (root.attribute(L"version").as_int() != 3 || wcscmp(name.value(), effects[i]) != 0 ||
+			!loaded.Deserialize(file, error) || loaded.GetTopLine()->GetTextFxName() != effects[i] ||
+			loaded.GetTopLine()->IsFontStyleBold() != bold || loaded.GetBottomLine()->IsFontStyleBold() == bold)
+			return false;
 	}
-	// Reopening an old document must clear any previously loaded bold flags.
-	return loaded.Deserialize(L"tests/effects/version1-0.cmania", error) &&
-		!loaded.GetTopLine()->IsFontStyleBold() && !loaded.GetBottomLine()->IsFontStyleBold();
+
+	// Reject unsupported documents before replacing either line.
+	for (int version : { 1, 2, 4 })
+	{
+		xml.document_element().attribute(L"version").set_value(version);
+		if (!xml.save_file(file) || loaded.Deserialize(file, error))
+			return false;
+	}
+	for (int i = 0; i < 4; ++i)
+	{
+		auto oldFile = L"tests/effects/version1-" + std::to_wstring(i) + L".cmania";
+		if (loaded.Deserialize(oldFile, error))
+			return false;
+	}
+	return loaded.GetTopLine()->GetTextFxName() == L"Balloon" && loaded.GetTopLine()->IsFontStyleBold();
 }
 
 // Count connected face regions, excluding the outline. Bounding boxes alone
@@ -787,9 +715,12 @@ bool CheckColorPicker()
 	banner->SetLayout(BannerLayout::MediumMedium);
 	auto first = banner->GetTopLine();
 	auto second = banner->GetBottomLine();
-	first->SetTextFx(L"Solid");
-	second->SetTextFx(L"Balloon");
 	auto schemes = App()->GetColorSchemeTable();
+	if (schemes->Find(*first->GetTextFx()) != 19 || schemes->Find(*second->GetTextFx()) != 19)
+		return false;
+	second->ChangeTextFx(L"Balloon");
+	if (schemes->Find(*second->GetTextFx()) != 19)
+		return false;
 	schemes->Apply(128, *second->GetTextFx());
 
 	ColorSelectToolWnd picker;
@@ -804,8 +735,9 @@ bool CheckColorPicker()
 		picker.SendMessage(WM_COMMAND, MAKEWPARAM(ColorSelectToolWnd::ColorSetId, CBN_SELENDOK),
 			reinterpret_cast<LPARAM>(sets.m_hWnd));
 	};
+	bool ok = sets.GetCurSel() == sets.FindStringExact(-1, L"Blue") && sets.GetCurSel() == 19;
 	choose(L"Purple");
-	bool ok = sets.GetCount() == 134 && sets.GetCurSel() == 18 && face.GetCurSel() == 21 &&
+	ok = ok && sets.GetCount() == 134 && sets.GetCurSel() == 18 && face.GetCurSel() == 21 &&
 		schemes->Find(*second->GetTextFx()) == 128;
 	both.SetCheck(BST_CHECKED);
 	choose(L"Purple");
@@ -848,8 +780,8 @@ bool CheckColorPicker()
 	}
 	picker.DestroyWindow();
 	banner->SetLayout(originalLayout);
-	first->SetTextFx(L"Solid");
-	second->SetTextFx(L"Solid");
+	first->SetTextFx(L"Plain");
+	second->SetTextFx(L"Plain");
 	printf("Color Set picker: %s\n", ok ? "passed" : "failed");
 	return ok;
 }
@@ -859,15 +791,25 @@ bool CheckColorSets(const wchar_t* const (&effects)[34], const CLSID& png)
 	auto schemes = App()->GetColorSchemeTable();
 	auto colors = App()->GetColorTable();
 	if (schemes->GetCount() != 134 || colors->GetCount() != 72 ||
-		schemes->NameAt(18) != L"Purple" || schemes->NameAt(128) != L"Christmas 1")
+		schemes->NameAt(18) != L"Purple" || schemes->NameAt(19) != L"Blue" || schemes->NameAt(128) != L"Christmas 1")
 		return false;
 
-	// Reference fingerprint of the DOS rows in CartelMania property order.
+	// Reference fingerprint of the original DOS rows in effect order.
 	unsigned int hash = 2166136261u;
 	for (auto name : effects)
 	{
 		BannerLine line(L"", L"TEST", L"Arial", FontStyleBold, name);
 		auto effect = line.GetTextFx();
+		if (schemes->Find(*effect) != 19)
+			return false;
+		if (dynamic_cast<TextFxShadow*>(effect) &&
+			(effect->GetColorPropertyItem(3).GetClass() != ColorPropertyClass::Face_Outline ||
+			 effect->GetColorPropertyItem(4).GetClass() != ColorPropertyClass::Shadow ||
+			 effect->GetColorPropertyItem(5).GetClass() != ColorPropertyClass::Shadow_Outline))
+			return false;
+		if (line.GetTextFxName() == L"Shaded Block" &&
+			effect->GetColorPropertyItem(10).GetClass() != ColorPropertyClass::Side_Outline)
+			return false;
 		for (int index = 0; index < schemes->GetCount(); ++index)
 		{
 			schemes->Apply(index, *effect);
@@ -886,7 +828,7 @@ bool CheckColorSets(const wchar_t* const (&effects)[34], const CLSID& png)
 		}
 	}
 	printf("Color Sets: 4556 combinations, fingerprint %08x\n", hash);
-	if (hash != 0x0d3563c8u)
+	if (hash != 0x1a724d64u)
 		return false;
 
 	Bitmap comparison(800, 400);
@@ -911,7 +853,7 @@ bool CheckColorSets(const wchar_t* const (&effects)[34], const CLSID& png)
 	banner.SetLayout(BannerLayout::MediumMedium);
 	auto top = banner.GetTopLine();
 	auto bottom = banner.GetBottomLine();
-	top->SetTextFx(L"Solid");
+	top->SetTextFx(L"Plain");
 	bottom->SetTextFx(L"Balloon");
 	schemes->Apply(18, *top->GetTextFx(), bottom->GetTextFx());
 	if (top->GetTextFx()->GetColorPropertyValue(ColorPropertyClass::Face) != L"Purple 5 Pure" ||
@@ -945,7 +887,7 @@ bool CheckCustomColors()
 		{ "abcd6", "abcde", "abcde", "abcde", "abcde", "abcde", "abcde", "abcde" },
 		{ "abcd4236606", "abcdeee6606", "abcdeeef606", "abcdeg3f606", "abcdeeef606", "abcdegik606", "abcdeee6606", "abcdefghijk" },
 	};
-	const wchar_t* names[] = { L"Solid", L"Two Outline Letters", L"Vibes", L"Three Layer",
+	const wchar_t* names[] = { L"Plain", L"Two Outline Letters", L"Vibes", L"Three Layer",
 		L"Two Layer", L"Shaded Block", L"Zoom Up", L"Balloon" };
 	auto colors = App()->GetColorTable();
 	for (int from = 0; from < 8; ++from)
@@ -956,20 +898,17 @@ bool CheckCustomColors()
 			auto effect = line.GetTextFx();
 			for (int i = 0; i < effect->GetColorPropertyCount(); ++i)
 			{
-				// The editor displays the side outline before the six shades.
-				const int slot = from == 5 && i >= 4 ? (i == 4 ? 10 : i - 1) : i;
-				effect->SetColorPropertyValue(effect->GetColorPropertyItem(i).GetClass(), colors->NameAt(20 + slot));
+				effect->SetColorPropertyValue(effect->GetColorPropertyItem(i).GetClass(), colors->NameAt(20 + i));
 			}
 			line.ChangeTextFx(names[to]);
 			effect = line.GetTextFx();
 			for (int i = 0; i < effect->GetColorPropertyCount(); ++i)
 			{
-				const int slot = to == 5 && i >= 4 ? (i == 4 ? 10 : i - 1) : i;
-				const char symbol = expected[to][from][slot];
+				const char symbol = expected[to][from][i];
 				const int index = symbol >= 'a' ? 20 + symbol - 'a' : symbol - '0';
 				if (effect->GetColorPropertyItem(i).GetValue() != colors->NameAt(index))
 				{
-					printf("Custom transfer failed: %d to %d, slot %d\n", from, to, slot);
+					printf("Custom transfer failed: %d to %d, slot %d\n", from, to, i);
 					return false;
 				}
 			}
@@ -1002,30 +941,30 @@ int main(int argc, char**)
 	GdiPlusEngine engine;
 	CartelManiaApp app;
 	const CLSID png = { 0x557cf406, 0x1a04, 0x11d3, { 0x9a, 0x73, 0, 0, 0xf8, 0x1e, 0xf3, 0x2e } };
-	const wchar_t* effects[] = { L"Solid", L"Thick Outline", L"Italic", L"Blended",
+	const wchar_t* effects[] = { L"Plain", L"Thick Outline", L"Italic", L"Blended",
 		L"Traced Letters", L"Traced Words", L"Traced Blended",
 		L"Two Outline Letters", L"Two Outline Words", L"Two Outline Blended",
 		L"Vibes", L"Two Layer", L"Three Layer", L"Deep Layer",
 		L"Upper Left Block", L"Upper Right Block", L"Lower Right Block", L"Lower Left Block", L"Shaded Block",
 		L"Vanishing Up", L"Vanishing Down", L"Perspective Up", L"Perspective Down", L"Zoom Up", L"Zoom Down",
-		L"Baseline Shadow", L"Rear Shadow (DOS)", L"Fore Shadow (DOS)",
+		L"Baseline Shadow", L"Rear Shadow", L"Fore Shadow",
 		L"Wacky", L"Rolling", L"Staggered", L"Vertical", L"Accordion", L"Balloon" };
 	const bool baseline = argc > 1;
 	if (!baseline)
 	{
-		const bool weights = CheckFontWeight();
-		printf("Font weight round trip: %s\n", weights ? "passed" : "failed");
+		const bool weights = CheckDocumentFormat(effects);
+		printf("Version 3 effect names and font weight: %s\n", weights ? "passed" : "failed");
 		if (!CheckBlendedPairs(png) || !weights)
 			return 1;
 	}
 	if (!baseline && (!CheckColorSets(effects, png) || !CheckCustomColors() || !CheckColorPicker()))
 		return 1;
-	if (!baseline && (!CheckPicker(png, effects) || !CheckMigration(png)))
+	if (!baseline && !CheckPicker(png, effects))
 		return 1;
 	Bitmap output(600, baseline ? 120 : 120 * _countof(effects));
 	Graphics gr(&output);
 	gr.SetSmoothingMode(SmoothingModeAntiAlias);
-	BannerLine line(L"", L"Blend AaO8", L"Arial", FontStyleBold, L"Solid");
+	BannerLine line(L"", L"Blend AaO8", L"Arial", FontStyleBold, L"Plain");
 	for (int i = 0; i < (baseline ? 1 : _countof(effects)); ++i)
 	{
 		if (!baseline && i < 10 && !CheckEffect(effects[i], i, L"II"))

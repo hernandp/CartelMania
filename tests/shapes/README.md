@@ -193,7 +193,7 @@ Ignore glyph design, page guides and rasterization. Keep images untracked.
       Try short and long mixed-case text at different widths. With repeated
       Hs, check for taller letters at both ends, a slight dip across the
       middle and a smooth rise toward the right without clipping.
-- [ ] Check Solid, outline and shadow rendering in the editor and print preview.
+- [ ] Check Plain, outline and shadow rendering in the editor and print preview.
 - [ ] Open an existing document for each shape, save a copy and reopen it.
       Verify selection, appearance and the exact English XML name (e.g. `Shape="Right Flag"`).
 - [ ] Switch from Ribbon to Rectangle. Check that repeated Hs have level

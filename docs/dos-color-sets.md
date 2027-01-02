@@ -153,7 +153,7 @@ the preset name. Other combinations show Custom.
 Run `tests/effects/check.cmd` after building Release x64. It checks all
 4,556 preset applications, the 64 layout pairs, picker controls and a
 mixed named/custom XML round trip. In `obj/effects/color-sets.png`, the
-left column shows defaults and the right shows Purple for Plain, Vibes,
+left column shows the default Blue set and the right shows Purple for Plain, Vibes,
 Shaded Block and Balloon.
 
 Manual checks for the Color Selection window:

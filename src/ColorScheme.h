@@ -18,6 +18,7 @@
 
 *****************************************************************************/
 #pragma once
+#include <array>
 #include <vector>
 
 class TextFx;
@@ -32,7 +33,7 @@ using ColorRow = std::vector<unsigned char>;
 class ColorScheme
 {
 public:
-	ColorRow rows[static_cast<int>(ColorLayout::Count)];
+	std::array<ColorRow, static_cast<size_t>(ColorLayout::Count)> rows;
 
 	const ColorRow& GetRow(ColorLayout layout) const
 	{
