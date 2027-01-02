@@ -32,6 +32,8 @@
 class ColorSelectToolWnd : public CWindowImpl<ColorSelectToolWnd>
 {
 public:
+	enum { ColorSetId = 100, BothLinesId, FirstPropertyId };
+
 	HWND Create(_In_ HWND hWndParent);
 	void UpdateUI();
 
@@ -50,8 +52,13 @@ private:
 	int		OnCreate(LPCREATESTRUCT);
 	void	OnMove(CPoint pt);
 	void	CreateControls();
+	void	RefreshScheme();
 	void	OnClose();
 	void	OnWindowPosChanged(LPWINDOWPOS lpwPos);
+
+	CStatic		m_schemeLabel;
+	CComboBox	m_scheme;
+	CButton		m_bothLines;
 
 	std::vector<CStatic>							m_labelCtlList;
 	std::vector<std::unique_ptr<CmColorComboBox>>	m_comboCtlList;

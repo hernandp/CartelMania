@@ -25,7 +25,6 @@
 #include "colorTable.h"
 #include "CartelManiaApp.h"
 #include "debug.h"
-#include "vld.h"
 
 using namespace Gdiplus;
 using namespace std;
@@ -74,11 +73,11 @@ std::wstring TextFx::GetColorPropertyValue(ColorPropertyClass id)
 
 //-----------------------------------------------------------------------------
 
-void TextFx::AddColorPropDefault()
+TextFx::TextFx()
 {
-	m_colorPropList.emplace_back(ColorPropertyClass::Background, L"White");
-	m_colorPropList.emplace_back(ColorPropertyClass::Background_Outline, L"Black");
-	m_colorPropList.emplace_back(ColorPropertyClass::Face, L"Violet");
+	m_colorPropList.emplace_back(ColorPropertyClass::Background);
+	m_colorPropList.emplace_back(ColorPropertyClass::Background_Outline);
+	m_colorPropList.emplace_back(ColorPropertyClass::Face);
 }
 
 void TextFx::DrawLineBackground(Graphics& gr, const RectF& lineRect)
@@ -243,17 +242,9 @@ void TextFxTwoOutlines::DrawLine(BannerLine& line, Graphics& gr, const RectF& li
 
 TextFxShadow::TextFxShadow(ShadowType shType) : m_shadowType(shType)
 {
-	const wchar_t* shadow = L"Black";
-	if (shType == ShadowType::Baseline)
-		SetColorPropertyValue(ColorPropertyClass::Face, L"Red");
-	else if (shType == ShadowType::DosFore)
-	{
-		SetColorPropertyValue(ColorPropertyClass::Face, L"Orange 2");
-		shadow = L"Serpentine";
-	}
-	m_colorPropList.emplace_back(ColorPropertyClass::Shadow, shadow);
-	m_colorPropList.emplace_back(ColorPropertyClass::Shadow_Outline, shadow);
-	m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline, L"Black");
+	m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline);
+	m_colorPropList.emplace_back(ColorPropertyClass::Shadow);
+	m_colorPropList.emplace_back(ColorPropertyClass::Shadow_Outline);
 }
 
 //-----------------------------------------------------------------------------
@@ -353,49 +344,21 @@ static void BuildLetterPath(BannerLine& line, GraphicsPath& source, REAL spacing
 
 TextFxBlock::TextFxBlock(BlockDirection blockDir, Style style) : m_blockDir(blockDir), m_style(style)
 {
+	m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline);
 	if (style == Style::Shaded)
 	{
-		SetColorPropertyValue(ColorPropertyClass::Face, L"Black");
-		m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline, L"White");
-		m_colorPropList.emplace_back(ColorPropertyClass::Side_Outline, L"White");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_1, L"Night Sky");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_2, L"Green 6");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_3, L"Blue 6");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_4, L"Purple 5 Pure");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_5, L"Dark Red");
-		m_colorPropList.emplace_back(ColorPropertyClass::Shade_6, L"Black");
+		m_colorPropList.emplace_back(ColorPropertyClass::Shade_1);
+		m_colorPropList.emplace_back(ColorPropertyClass::Shade_2);
+		m_colorPropList.emplace_back(ColorPropertyClass::Shade_3);
+		m_colorPropList.emplace_back(ColorPropertyClass::Shade_4);
+		m_colorPropList.emplace_back(ColorPropertyClass::Shade_5);
+		m_colorPropList.emplace_back(ColorPropertyClass::Shade_6);
+		m_colorPropList.emplace_back(ColorPropertyClass::Side_Outline);
 		return;
 	}
 
-	const wchar_t* face = L"Aqua";
-	const wchar_t* outline = L"Black";
-	const wchar_t* sides = L"Blue 2";
-	const wchar_t* edge = L"Black";
-	switch (blockDir)
-	{
-		case BlockDirection::TopLeft:
-			break;
-		case BlockDirection::TopRight:
-			face = outline = L"White";
-			sides = L"Black";
-			break;
-		case BlockDirection::BottomRight:
-			face = L"Red";
-			outline = L"Green 6";
-			sides = L"Black";
-			edge = L"White";
-			break;
-		case BlockDirection::BottomLeft:
-			face = L"Lime";
-			outline = L"Yellow 4 Pure";
-			sides = L"Violet";
-			edge = L"White";
-			break;
-	}
-	SetColorPropertyValue(ColorPropertyClass::Face, face);
-	m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline, outline);
-	m_colorPropList.emplace_back(ColorPropertyClass::Sides, sides);
-	m_colorPropList.emplace_back(ColorPropertyClass::Side_Outline, edge);
+	m_colorPropList.emplace_back(ColorPropertyClass::Sides);
+	m_colorPropList.emplace_back(ColorPropertyClass::Side_Outline);
 }
 
 // Sweep each closed contour separately, including the counters. Give every
@@ -509,31 +472,8 @@ void TextFxBlock::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect
 TextFxPerspective::TextFxPerspective(PerspectiveDirection dir, Mode mode) :
 	m_direction(dir), m_mode(mode)
 {
-	const bool up = dir == PerspectiveDirection::Up;
-	const wchar_t* face;
-	const wchar_t* outline;
-	const wchar_t* sides;
-	switch (mode)
-	{
-		case Mode::Vanishing:
-			face = up ? L"Light Red" : L"Yellow 4 Pure";
-			outline = up ? L"Yellow 4 Pure" : L"Black";
-			sides = up ? L"Blue 6" : L"Black";
-			break;
-		case Mode::Zoom:
-			face = up ? L"Orange 5 Pure" : L"Green 6";
-			outline = up ? face : L"Aqua";
-			sides = up ? L"Blue 5 Pure" : L"Brown";
-			break;
-		default:
-			face = up ? L"Red" : L"Blue 5 Pure";
-			outline = up ? L"Yellow 4 Pure" : L"White";
-			sides = up ? L"Green 5 Pure" : L"Black";
-			break;
-	}
-	SetColorPropertyValue(ColorPropertyClass::Face, face);
-	m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline, outline);
-	m_colorPropList.emplace_back(mode == Mode::Zoom ? ColorPropertyClass::Wireframe : ColorPropertyClass::Sides, sides);
+	m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline);
+	m_colorPropList.emplace_back(mode == Mode::Zoom ? ColorPropertyClass::Wireframe : ColorPropertyClass::Sides);
 }
 
 //-----------------------------------------------------------------------------
@@ -855,12 +795,12 @@ void TextFxVibes::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect
 	FitFace(*path, lineRect, width);
 
 	const pair<ColorPropertyClass, REAL> bands[] = {
-		{ ColorPropertyClass::Outermost_Outline, 13 },
-		{ ColorPropertyClass::Outline_2, 11 },
-		{ ColorPropertyClass::Outline_3, 8 },
-		{ ColorPropertyClass::Outline_4, 7 },
-		{ ColorPropertyClass::Innermost_Outline, 4 },
-		{ ColorPropertyClass::Background, 2 }
+		{ ColorPropertyClass::Outermost_Outline, 13.0f },
+		{ ColorPropertyClass::Outline_2, 11.0f },
+		{ ColorPropertyClass::Outline_3, 8.0f },
+		{ ColorPropertyClass::Outline_4, 7.0f },
+		{ ColorPropertyClass::Innermost_Outline, 4.0f },
+		{ ColorPropertyClass::Background, 2.0f }
 	};
 	for (const auto& band : bands)
 	{
@@ -879,21 +819,15 @@ void TextFxVibes::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect
 
 TextFxLayer::TextFxLayer(Mode mode) : m_mode(mode)
 {
-	const wchar_t* front = mode == Mode::Two ? L"Yellow 4 Pure" :
-		(mode == Mode::Three ? L"Red" : L"Orange 5 Pure");
-	const wchar_t* back = mode == Mode::Two ? L"Blue 5 Pure" :
-		(mode == Mode::Three ? L"Aqua" : L"Black");
-
-	// Replace the default Face property with the editable front layer.
-	m_colorPropList.back() = ColorProperty(ColorPropertyClass::Front_Face, front);
-	m_colorPropList.emplace_back(ColorPropertyClass::Front_Face_Outline, mode == Mode::Two ? front : L"Black");
+	m_colorPropList.back().SetClass(ColorPropertyClass::Front_Face);
+	m_colorPropList.emplace_back(ColorPropertyClass::Front_Face_Outline);
 	if (mode == Mode::Three)
 	{
-		m_colorPropList.emplace_back(ColorPropertyClass::Middle_Face, L"Violet");
-		m_colorPropList.emplace_back(ColorPropertyClass::Middle_Face_Outline, L"Black");
+		m_colorPropList.emplace_back(ColorPropertyClass::Middle_Face);
+		m_colorPropList.emplace_back(ColorPropertyClass::Middle_Face_Outline);
 	}
-	m_colorPropList.emplace_back(ColorPropertyClass::Back_Face, back);
-	m_colorPropList.emplace_back(ColorPropertyClass::Back_Face_Outline, mode == Mode::Two ? back : L"Black");
+	m_colorPropList.emplace_back(ColorPropertyClass::Back_Face);
+	m_colorPropList.emplace_back(ColorPropertyClass::Back_Face_Outline);
 }
 
 //-----------------------------------------------------------------------------
@@ -940,26 +874,6 @@ void TextFxLayer::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect
 }
 
 //-----------------------------------------------------------------------------
-
-TextFxCharacters::TextFxCharacters(Mode mode) : m_mode(mode)
-{
-	switch (mode)
-	{
-		case Mode::Wacky:
-			SetColorPropertyValue(ColorPropertyClass::Face, L"Orange 5 Pure");
-			break;
-		case Mode::Rolling:
-			SetColorPropertyValue(ColorPropertyClass::Face, L"Purple 2");
-			SetColorPropertyValue(ColorPropertyClass::Face_Outline, L"Purple 5 Pure");
-			break;
-		case Mode::Staggered:
-			SetColorPropertyValue(ColorPropertyClass::Face, L"Purple 5 Pure");
-			break;
-		case Mode::Vertical:
-			SetColorPropertyValue(ColorPropertyClass::Face, L"Olive");
-			break;
-	}
-}
 
 void TextFxCharacters::DrawLine(BannerLine& line, Graphics& gr, const RectF& lineRect)
 {
@@ -1059,24 +973,21 @@ void TextFxCharacters::DrawLine(BannerLine& line, Graphics& gr, const RectF& lin
 
 TextFxDecorated::TextFxDecorated(Mode mode) : m_mode(mode)
 {
+	m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline);
 	if (mode == Mode::Accordion)
 	{
-		SetColorPropertyValue(ColorPropertyClass::Face, L"Light Red");
-		m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline, L"Red");
-		m_colorPropList.emplace_back(ColorPropertyClass::Accordion, L"Cobalt");
-		m_colorPropList.emplace_back(ColorPropertyClass::Accordion_Outline, L"Aqua");
+		m_colorPropList.emplace_back(ColorPropertyClass::Accordion);
+		m_colorPropList.emplace_back(ColorPropertyClass::Accordion_Outline);
 	}
 	else
 	{
-		SetColorPropertyValue(ColorPropertyClass::Face, L"Black");
-		m_colorPropList.emplace_back(ColorPropertyClass::Face_Outline, L"Black");
-		m_colorPropList.emplace_back(ColorPropertyClass::Balloon_1, L"Yellow 4 Pure");
-		m_colorPropList.emplace_back(ColorPropertyClass::Balloon_2, L"Orange 5 Pure");
-		m_colorPropList.emplace_back(ColorPropertyClass::Balloon_3, L"Violet");
-		m_colorPropList.emplace_back(ColorPropertyClass::Balloon_Outline, L"Black");
-		m_colorPropList.emplace_back(ColorPropertyClass::String, L"Black");
-		m_colorPropList.emplace_back(ColorPropertyClass::Highlight, L"White");
-		m_colorPropList.emplace_back(ColorPropertyClass::Highlight_Outline, L"Black");
+		m_colorPropList.emplace_back(ColorPropertyClass::Balloon_1);
+		m_colorPropList.emplace_back(ColorPropertyClass::Balloon_2);
+		m_colorPropList.emplace_back(ColorPropertyClass::Balloon_3);
+		m_colorPropList.emplace_back(ColorPropertyClass::Balloon_Outline);
+		m_colorPropList.emplace_back(ColorPropertyClass::String);
+		m_colorPropList.emplace_back(ColorPropertyClass::Highlight);
+		m_colorPropList.emplace_back(ColorPropertyClass::Highlight_Outline);
 	}
 }
 

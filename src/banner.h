@@ -21,7 +21,6 @@
 #include <map>
 #include <windows.h>
 #include <memory>
-#include "ColorScheme.h"
 
 class BannerLine;
 
@@ -123,8 +122,6 @@ public:
 	void			SetEasyGlueMarginVisible(bool f) { m_easyGlueMarginVisible = f; }
 	int 			GetEasyGlueMarginSizeMm() const { return m_easyGlueMarginMm; }
 	void			SetEasyGlueMarginSizeMm(int sizeInMillimeters) { m_easyGlueMarginMm = sizeInMillimeters; }
-	std::wstring	GetColorSchemeName() const { return m_colorSchemeName; }
-	void			SetColorSchemeName(const std::wstring& sch )  { m_colorSchemeName = sch;  }
 
 	BannerVerticalAlignment GetVerticalAlignment() const { return m_verticalAlign; }
 	BannerHorizontalAlignment GetHorizontalAlignment() const { return m_horizontalAlign; }
@@ -138,7 +135,6 @@ private:
 	void			SerializeBannerLine(pugi::xml_node & root, const std::wstring name, const BannerLine & bannerLine) const;
 	bool			DeserializeBannerLine(pugi::xml_node &root, const std::wstring nodeName, BannerLine& bannerLine);
 
-	int											m_documentVersion = 1;
 	BannerLayout								m_layout;
 	int											m_pageCountXAxis;
 	int											m_pageCountYAxis;
@@ -152,5 +148,4 @@ private:
 	bool										m_easyGluePrintActive;
 	bool										m_easyGlueMarginVisible;
 	int											m_easyGlueMarginMm;
-	std::wstring								m_colorSchemeName;
 };

@@ -138,8 +138,8 @@ inline bool ColorPropertyClassFromW(const wchar_t* value, ColorPropertyClass& pc
 class ColorProperty
 {
 public:
-	ColorProperty(ColorPropertyClass _class, const std::wstring& value)
-		: m_class(_class), m_value(value)
+	explicit ColorProperty(ColorPropertyClass id, const std::wstring& value = L"")
+		: m_class(id), m_value(value)
 	{
 	}
 

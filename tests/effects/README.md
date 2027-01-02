@@ -17,7 +17,7 @@ are followed by Wacky, Rolling, Staggered, Vertical, Accordion and
 Balloon. Each row uses Arial Bold at 600 by 120 pixels.
 Separate previews use Trace in traces.png and Outlines in outlines.png.
 
-The checks round-trip the effect names and colors through version 1 XML. Two horizontal scans across
+The checks round-trip the effect names and colors through version 3 XML. Two horizontal scans across
 II verify stroke width, slant and merging. The contour tests repeat with
 Tr below the crossbar. Two Outline checks use independent outer and inner
 colors to distinguish the outer boundary from internal separators.
@@ -53,25 +53,24 @@ The picker check creates a hidden Effect window, captures picker.png and
 checks all 34 DOS labels, positions and renderer mappings. The registry
 and picker both contain exactly 34 entries.
 
-The font weight test swaps bold and regular between lines in both file
-versions and checks that older files without a Bold attribute load as
-regular. The blended-pairs.png fixture uses Arial regular and bold.
+The document test round-trips all 34 effect names while swapping bold and
+regular between lines. The blended-pairs.png fixture uses Arial regular and bold.
 It counts connected face regions in AV WA TA To. Each pair should form
 one region, with four separate words overall.
 
-## Version 1 migration
+## Pre-release XML
 
-The four version1-*.cmania fixtures were saved by the previous renderers.
-The harness opens both lines, saves as version 2, reopens and verifies the
-new effects, directions and every saved color. migrated.png shows the
-eight lines in fixture order, ending with an unchanged Solid line.
-Two Outlines maps to Two Outline Letters. Rear Shadow and Fore Shadow map
-to their DOS variants. Each old block maps to Shaded Block with a Direction
-attribute. Files that need no conversion continue to use version 1.
-Version 2 files require this loader. Keep the original if it is still
-needed in an older release.
+Version 3 uses the picker labels as effect names. The format can change
+during development. The loader accepts only the current version.
+The version1 fixtures exercise rejection of old files. The tests also
+check that an unsupported version leaves the active banner intact.
 
 ## Manual checks
+
+- Start CartelMania and check that Color Selection shows Blue. Switch to
+  Equal Lines and confirm both lines start with Blue. Choose Purple for one
+  line, change its effect to Rear Shadow and verify the other stays Blue.
+  Save and reopen the banner and check both sets again.
 
 - Set one line to bold and the other to regular. Save and reopen, check
   both Bold controls and compare the preview. Swap the weights and repeat.
@@ -105,14 +104,13 @@ needed in an older release.
   Rectangle and Eye and check for clipping in the editor and print preview.
 - Change face, shadow and both outline colors independently. Save and
   reopen all three. Check that the picker selects the original choice.
-  New XML names are Baseline Shadow, Rear Shadow (DOS) and Fore Shadow (DOS).
-  Older shadow documents should select the corresponding DOS row.
+  The XML names are Baseline Shadow, Rear Shadow and Fore Shadow.
   Save as a copy and verify both lines again after reopening.
   Confirm the picker has exactly 34 entries from Plain through Balloon.
   Check that Two Outlines and the four Block Top/Bottom entries are absent.
 
-- Open an older Solid document. Confirm Plain is selected, save a copy
-  and verify the XML effect name remains Solid.
+- Save a Plain banner. Check that the XML uses Plain and the picker
+  selects Plain when you reopen it.
 - Use Blend AaO8 in Arial Bold on a rectangle. Compare the four rows.
   Look for open counters, clear word spacing and no seams in Blended.
 - Switch from Italic or Blended back to Plain. Check that the original
@@ -125,8 +123,8 @@ needed in an older release.
   Use black outside, Yellow 4 Pure inside and a red face. Check separate
   borders in Letters, a shared border with yellow separators in Words
   and merged red faces in Blended. Check the hole in O and the dot on i.
-- Open version1-0.cmania and check that Two Outline Letters is selected
-  with the original face and outline colors.
+- Open a version 1 fixture. Verify the application reports a load error
+  and the current banner stays visible.
 - Compare Vibes at 9.2 seconds. Change each outline color and check that
   only its band changes. Check the counters and the gap on a dark background.
 - Compare Two, Three and Deep at 9.8, 10.5 and 11.5 seconds. Verify the
@@ -135,12 +133,10 @@ needed in an older release.
   layer and outline color, save and reopen. Repeat on a curved shape.
 - Compare Block at 11.9, 12.5, 13.5, 14.0 and 14.5 seconds. Check the
   openings of B and o, the corners of k and the six upper-left bands of
-  Shaded Block. Upper Right has a white face on white by default. Change
-  its face color to see the full contour. Try a curved shape and verify
-  the back edges stay within the banner when resizing.
-- Open the remaining version 1 fixtures. Confirm Shaded Block preserves
-  the original directions and six colors, including the custom Aqua shade
-  in version1-2.cmania. Save copies and compare them in print preview.
+  Shaded Block. Try a curved shape and verify the back edges stay within
+  the banner when resizing.
+- Change all six shades of Shaded Block, save and reopen. Compare
+  the colors in print preview.
 - Compare projections to the recording at 15.5, 16.5, 17.5, 18.5,
   19.0 and 19.85 seconds. Check the centered Vanishing point, the
   half-size Perspective rear face and the quarter-size Zoom outline.

@@ -17,6 +17,7 @@
 	along with this program.If not, see < http://www.gnu.org/licenses/>.
 
 *****************************************************************************/
+#pragma once
 #include "NamedTable.h"
 #include "ColorScheme.h"
 
@@ -24,4 +25,8 @@ class ColorSchemeTable : public NamedTable<ColorSchemeTable, ColorScheme>
 {
 public:
 	void Init();
+	int Find(TextFx& effect);
+	void ApplyDefault(TextFx& effect);
+	void Apply(int index, TextFx& effect, TextFx* other = nullptr);
+	void Transfer(TextFx& source, TextFx& destination);
 };

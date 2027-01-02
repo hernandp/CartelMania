@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<CartelManiaFile version="1">
+<CartelManiaFile version="3">
   <LineLayout type="0" />
   <PageLayout PageCountX="2" PageCountY="1" VFill="100" HFill="100" />
   <TopLine Shape="Ribbon">
     <Text>Cartelmania</Text>
     <Font>Impact</Font>
-    <Effect Name="Solid" />
+    <Effect Name="Plain" />
   </TopLine>
   <BottomLine Shape="Rectangle">
     <Text>Cartelmania</Text>
     <Font>Impact</Font>
-    <Effect Name="Solid" />
+    <Effect Name="Plain" />
   </BottomLine>
 </CartelManiaFile>

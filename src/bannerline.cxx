@@ -44,8 +44,18 @@ BannerLine::BannerLine(
 
 void BannerLine::SetTextFx(const std::wstring& fxName)
 {
+	auto replacement = App()->GetEffectTable()->LookupName(fxName)();
+	App()->GetColorSchemeTable()->ApplyDefault(*replacement);
 	m_textFxName = fxName;
-	m_textFx = App()->GetEffectTable()->LookupName(fxName)();
+	m_textFx = move(replacement);
+}
+
+void BannerLine::ChangeTextFx(const std::wstring& fxName)
+{
+	auto replacement = App()->GetEffectTable()->LookupName(fxName)();
+	App()->GetColorSchemeTable()->Transfer(*m_textFx, *replacement);
+	m_textFxName = fxName;
+	m_textFx = move(replacement);
 }
 
 void BannerLine::DrawOn(Graphics & gr, const RectF & rect) 

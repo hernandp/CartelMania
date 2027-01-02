@@ -26,12 +26,12 @@
 #define X_TO_STR(A) #A
 #define TO_STR(A) X_TO_STR(A)
 
-#define _REVPLACEHOLDER   212
-#define _BUILDPLACEHOLDER 1069
+#define _REVPLACEHOLDER   3652
+#define _BUILDPLACEHOLDER 759
 
 // ---------------------------------------------------------------------------
 #define CMANIA_VERSION_MAJOR 0
-#define CMANIA_VERSION_MINOR 7
+#define CMANIA_VERSION_MINOR 8
 #define CMANIA_VERSION_REV   _REVPLACEHOLDER
 #define CMANIA_VERSION_BUILD _BUILDPLACEHOLDER
 

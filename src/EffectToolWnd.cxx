@@ -34,16 +34,7 @@ void EffectToolWnd::CreateControls()
 
 	for (int i = 0; i < effectTable->GetCount(); ++i)
 	{
-		const auto& name = effectTable->NameAt(i);
-		const wchar_t* label = name.c_str();
-		if (name == L"Rear Shadow (DOS)")
-			label = L"Rear Shadow";
-		else if (name == L"Fore Shadow (DOS)")
-			label = L"Fore Shadow";
-		else if (name == L"Solid")
-			label = L"Plain";
-
-		const int row = m_listbox.AddString(label);
+		const int row = m_listbox.AddString(effectTable->NameAt(i).c_str());
 		if (row >= 0)
 			m_listbox.SetItemData(row, i);
 	}
@@ -83,7 +74,7 @@ LRESULT EffectToolWnd::OnCommand(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL &
 		{
 			auto bannerLine = App()->GetMainWindow()->GetBannerLineFromSelState();
 			const int index = static_cast<int>(m_listbox.GetItemData(iSel));
-			bannerLine->SetTextFx(App()->GetEffectTable()->NameAt(index));
+			bannerLine->ChangeTextFx(App()->GetEffectTable()->NameAt(index));
 			App()->GetBanner()->Redraw();
 			App()->GetMainWindow()->NotifyActiveToolboxes(NOTIFY_ALL & ~NOTIFY_EFFECT);
 		}

@@ -45,6 +45,7 @@ public:
 		Gdiplus::FontStyle fontStyle,
 		const std::wstring& effect);
 
+	void				ChangeTextFx(const std::wstring& fxName);
 	void				SetTextFx(const std::wstring& fxName);
 	TextFx*				GetTextFx() const { return m_textFx.get(); }
 	const std::wstring& GetTextFxName() const { return m_textFxName;  }
