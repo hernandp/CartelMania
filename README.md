@@ -31,7 +31,7 @@ Configure a default printer in Windows before starting the application.
 
 ### Text effects
 
-Each sample uses the same word, font and **Blue Wow** Color Set. Compare how
+Each effect pairs the same word and font with a different Color Set. Compare how
 **Shaded Block** adds depth, **Rear Shadow** casts the letters back across
 the page and **Accordion** folds them into panels.
 
